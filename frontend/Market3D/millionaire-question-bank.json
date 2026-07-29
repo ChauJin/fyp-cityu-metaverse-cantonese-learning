@@ -1,0 +1,198 @@
+{
+  "english_pool": {
+    "easy": [
+      {
+        "id": "E1",
+        "q": "Which option means \"apple\" in Cantonese?",
+        "opt": ["\u82f9\u679c ping4 gwo2", "\u8292\u679c mong1 gwo2", "\u83e0\u841d bo1 lo4", "\u897f\u74dc sai1 gwaa1"],
+        "ans": 0
+      },
+      {
+        "id": "E2",
+        "q": "Which option means \"salmon\"?",
+        "opt": ["\u7ea2\u886b\u9c7c hung4 saam1 jyu2", "\u4e09\u6587\u9c7c saam1 man4 jyu4", "\u732a\u8089 zyu1 juk6", "\u725b\u8089 ngau4 juk6"],
+        "ans": 1
+      },
+      {
+        "id": "E3",
+        "q": "Which phrase is normally used to thank someone for a service?",
+        "opt": ["m4 goi1", "do1 ze6", "deoi3 m4 zyu6", "baai1 baai1"],
+        "ans": 0
+      },
+      {
+        "id": "E4",
+        "q": "What does \"zou2 san4\" mean?",
+        "opt": ["Good night", "Good morning", "See you later", "Thank you"],
+        "ans": 1
+      },
+      {
+        "id": "E5",
+        "q": "What does \"gaai1 si5\" mean?",
+        "opt": ["School", "Hospital", "Market", "Office"],
+        "ans": 2
+      }
+    ],
+    "medium": [
+      {
+        "id": "E6",
+        "q": "Which phrase means \"How much is it?\"",
+        "opt": ["m4 goi1", "gei2 do1 cin2", "zou2 san4", "hoeng1 gong2"],
+        "ans": 1
+      },
+      {
+        "id": "E7",
+        "q": "What does \"gaam2 gaa3\" mean?",
+        "opt": ["Discount / lower price", "Pay by card", "Take away", "Fresh seafood"],
+        "ans": 0
+      },
+      {
+        "id": "E8",
+        "q": "Which Jyutping matches \"\u7ea2\u886b\u9c7c\"?",
+        "opt": ["hung4 saam1 jyu2", "hung4 sam1 jyu2", "hong4 saam1 jyu2", "hung4 saam1 jyu4"],
+        "ans": 0
+      },
+      {
+        "id": "E9",
+        "q": "What does \"daa2 baau1\" mean in a food stall?",
+        "opt": ["Eat here", "Take away / pack it up", "Pay now", "Wait a moment"],
+        "ans": 1
+      },
+      {
+        "id": "E10",
+        "q": "Which phrase is normally used to thank someone for a gift?",
+        "opt": ["m4 goi1", "do1 ze6", "zau2 sin1", "jiu3 m4 jiu3"],
+        "ans": 1
+      }
+    ],
+    "hard": [
+      {
+        "id": "E11",
+        "q": "How many tones are used in the Jyutping system?",
+        "opt": ["4", "5", "6", "9"],
+        "ans": 2
+      },
+      {
+        "id": "E12",
+        "q": "Which final consonant group is usually classified as entering tone endings?",
+        "opt": ["-m, -n, -ng", "-p, -t, -k", "-i, -u, -o", "-aa, -e, -oe"],
+        "ans": 1
+      },
+      {
+        "id": "E13",
+        "q": "Which of the following is a velar initial?",
+        "opt": ["m", "ng", "z", "l"],
+        "ans": 1
+      },
+      {
+        "id": "E14",
+        "q": "The final of \"seoi2\" is:",
+        "opt": ["eoi", "oi", "ui", "ing"],
+        "ans": 0
+      },
+      {
+        "id": "E15",
+        "q": "Which example shows tone 6?",
+        "opt": ["si1", "si2", "si4", "si6"],
+        "ans": 3
+      }
+    ]
+  },
+  "mandarin_pool": {
+    "easy": [
+      {
+        "id": "M1",
+        "q": "\u201c\u82f9\u679c\u201d\u7684\u5e7f\u4e1c\u8bdd\u662f\u54ea\u4e00\u4e2a\uff1f",
+        "opt": ["\u82f9\u679c ping4 gwo2", "\u8292\u679c mong1 gwo2", "\u83e0\u841d bo1 lo4", "\u897f\u74dc sai1 gwaa1"],
+        "ans": 0
+      },
+      {
+        "id": "M2",
+        "q": "\u4e0b\u9762\u54ea\u4e00\u4e2a\u662f\u201c\u4e09\u6587\u9c7c\u201d\uff1f",
+        "opt": ["\u7ea2\u886b\u9c7c hung4 saam1 jyu2", "\u4e09\u6587\u9c7c saam1 man4 jyu4", "\u732a\u8089 zyu1 juk6", "\u725b\u8089 ngau4 juk6"],
+        "ans": 1
+      },
+      {
+        "id": "M3",
+        "q": "\u63a5\u53d7\u670d\u52a1\u65f6\uff0c\u901a\u5e38\u4f1a\u8bf4\u54ea\u4e00\u53e5\uff1f",
+        "opt": ["m4 goi1", "do1 ze6", "deoi3 m4 zyu6", "baai1 baai1"],
+        "ans": 0
+      },
+      {
+        "id": "M4",
+        "q": "\u201czou2 san4\u201d \u7684\u610f\u601d\u662f\uff1f",
+        "opt": ["\u665a\u5b89", "\u65e9\u6668\u597d", "\u7b49\u4e00\u4e0b\u89c1", "\u8c22\u8c22"],
+        "ans": 1
+      },
+      {
+        "id": "M5",
+        "q": "\u201cgaai1 si5\u201d \u6307\u7684\u662f\u54ea\u91cc\uff1f",
+        "opt": ["\u5b66\u6821", "\u533b\u9662", "\u8857\u5e02 / \u83dc\u5e02\u573a", "\u529e\u516c\u5ba4"],
+        "ans": 2
+      }
+    ],
+    "medium": [
+      {
+        "id": "M6",
+        "q": "\u60f3\u95ee\u4ef7\u94b1\uff0c\u5e94\u8be5\u8bf4\u54ea\u4e00\u53e5\uff1f",
+        "opt": ["m4 goi1", "gei2 do1 cin2", "zou2 san4", "hoeng1 gong2"],
+        "ans": 1
+      },
+      {
+        "id": "M7",
+        "q": "\u201cgaam2 gaa3\u201d \u7684\u610f\u601d\u662f\uff1f",
+        "opt": ["\u964d\u4ef7 / \u6253\u6298", "\u5237\u5361", "\u6253\u5305", "\u6d77\u9c9c"],
+        "ans": 0
+      },
+      {
+        "id": "M8",
+        "q": "\u4e0b\u5217\u54ea\u4e2a Jyutping \u5bf9\u5e94\u201c\u7ea2\u886b\u9c7c\u201d\uff1f",
+        "opt": ["hung4 saam1 jyu2", "hung4 sam1 jyu2", "hong4 saam1 jyu2", "hung4 saam1 jyu4"],
+        "ans": 0
+      },
+      {
+        "id": "M9",
+        "q": "\u201cdaa2 baau1\u201d \u5728\u98df\u6863\u91cc\u6700\u63a5\u8fd1\u54ea\u4e2a\u610f\u601d\uff1f",
+        "opt": ["\u5802\u98df", "\u6253\u5305\u5e26\u8d70", "\u7acb\u5373\u4ed8\u6b3e", "\u7a0d\u7b49"],
+        "ans": 1
+      },
+      {
+        "id": "M10",
+        "q": "\u6536\u5230\u793c\u7269\u65f6\uff0c\u901a\u5e38\u4f1a\u8bf4\u54ea\u4e00\u53e5\uff1f",
+        "opt": ["m4 goi1", "do1 ze6", "zau2 sin1", "jiu3 m4 jiu3"],
+        "ans": 1
+      }
+    ],
+    "hard": [
+      {
+        "id": "M11",
+        "q": "Jyutping \u7cfb\u7edf\u4e00\u5171\u6709\u591a\u5c11\u4e2a\u58f0\u8c03\uff1f",
+        "opt": ["4", "5", "6", "9"],
+        "ans": 2
+      },
+      {
+        "id": "M12",
+        "q": "\u5165\u58f0\u97f5\u5c3e\u901a\u5e38\u662f\u54ea\u4e00\u7ec4\uff1f",
+        "opt": ["-m, -n, -ng", "-p, -t, -k", "-i, -u, -o", "-aa, -e, -oe"],
+        "ans": 1
+      },
+      {
+        "id": "M13",
+        "q": "\u4e0b\u9762\u54ea\u4e00\u4e2a\u5c5e\u4e8e velar initial\uff1f",
+        "opt": ["m", "ng", "z", "l"],
+        "ans": 1
+      },
+      {
+        "id": "M14",
+        "q": "\u201cseoi2\u201d \u7684 final \u662f\u54ea\u4e00\u4e2a\uff1f",
+        "opt": ["eoi", "oi", "ui", "ing"],
+        "ans": 0
+      },
+      {
+        "id": "M15",
+        "q": "\u4e0b\u9762\u54ea\u4e00\u4e2a\u4f8b\u5b50\u5c5e\u4e8e tone 6\uff1f",
+        "opt": ["si1", "si2", "si4", "si6"],
+        "ans": 3
+      }
+    ]
+  }
+}

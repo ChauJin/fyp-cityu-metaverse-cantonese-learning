@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Third Person Character Controller</title>
+    <style>
+      #scene-container {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none; /* NEW: This allows clicks to pass through the canvas */
+      }
+
+      .container {
+        /* ... existing styles ... */
+        z-index: 1; /* NEW: Ensures the form is above the canvas */
+        position: relative; /* NEW: Required for z-index to work */
+      }
+
+      #controls-info {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        max-width: 60%;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 10px;
+        border-radius: 4px;
+        font-family: Arial, sans-serif;
+      }
+
+      @media (max-width: 600px) {
+        #controls-info {
+          display: none;
+        }
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+      }
+      .button {
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        margin-right: 10px;
+      }
+      .button:hover {
+        background-color: #0056b3;
+      }
+      .error {
+        color: red;
+        margin-top: 10px;
+      }
+      .success {
+        color: green;
+        margin-top: 10px;
+      }
+
+      body {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: #333;
+        color: white;
+      }
+    </style>
+    <script
+      async
+      src="https://unpkg.com/es-module-shims/dist/es-module-shims.js"
+    ></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../lib/three.js-master/build/three.module.js",
+          "three/addons/": "../lib/three.js-master/examples/jsm/",
+          "socket.io-client": "../lib/socket.io-client/dist/socket.io.esm.min.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+    <div id="controls-info">
+      WASD - Move | SPACE - Jump | SHIFT - Run | Left Click - Interact | Right
+      Click - Rotate Camera
+    </div>
+
+    <script type="module">
+      import { Metaverse } from "./core/metaverse.js";
+      import MetaverseAPI from "./core/MetaverseApi.js";
+      import * as THREE from "three";
+
+      // Initialize the metaverse with custom options
+      async function initMetaverse() {
+        // Pass MetaverseAPI as a dependency to Metaverse
+        const metaverse = new Metaverse(
+          "scene-container",
+          {
+            // Progressive environment loading: loads podiumv4.glb first,
+            // then progressively loads _1 and _2 variants in background
+            progressiveEnvironment: {
+              basePath: "./src/assets/podium_assets/",
+              stages: ["podiumv4.glb", "podiumv4_1.glb", "podiumv4_2.glb", "podiumv4_3.glb"],
+              stageDelay: 1500, // ms between loading stages
+            },
+            environmentPosition: { x: 0, y: -2, z: 0 },
+            characterScale: { x: 1, y: 1, z: 1 },
+            environmentScale: { x: 1, y: 1, z: 1 },
+            movingArea: { minX: 2.5, maxX: 100, minZ: -8, maxZ: 10 },
+            showBoundaries: false,
+            enableSaveLoad: true,
+            storageKey: "defaultMetaverse",
+            initialUserPosition: {
+              x: 10,
+              y: 0,
+              z: 5,
+            },
+            initialUserRotation: {
+              x: 0,
+              y: (3 * Math.PI) / 2,
+              z: 0,
+            },
+            connection: "main",
+          },
+          MetaverseAPI,
+        ); // Inject MetaverseAPI as authService
+
+        const interactiveObjects =
+          await MetaverseAPI.course.getObjectsInPodium();
+
+        const cantoneseLearningRoutes = new Set([
+          "cantoneseLearning.html",
+          "Subway.html",
+        ]);
+
+        interactiveObjects.forEach((obj) => {
+          const targetSite = cantoneseLearningRoutes.has(obj.transferringSite)
+            ? "cantoneseLearningHub.html"
+            : obj.transferringSite;
+          const object = metaverse.addInteractiveObject(
+            obj.id,
+            obj.modelPath,
+            obj.position,
+            obj.scale,
+            obj.rotation,
+            [1, 2, 1],
+          );
+          object.transition(targetSite, obj.transfer, metaverse);
+          console.log(obj.transfer);
+        });
+        const wardrobe = metaverse.addInteractiveObject(
+          "Avatar_Changing",
+          "src/assets/avatar_changing/wardrobe.glb",
+          { x: 26, y: 0, z: 2 },
+          { x: 0.01, y: 0.01, z: 0.01 },
+          { x: 0, y: (4.5 * Math.PI) / 3, z: 0 },
+        );
+
+        wardrobe.transition(
+          "avatar_change/avatar_change.html",
+          {
+            x: 15,
+            y: 0,
+            z: 1.9,
+          },
+          metaverse,
+        );
+
+         // Add 3D Builder Portal (Gazebo)
+        const builderPortal = metaverse.addInteractiveObject(
+          "Builder_Portal",
+          "src/assets/sceneBuilderUse/glb/big_stall.glb",
+          { x: 50, y: 2, z: 0 },
+          { x: 4.0, y: 4.0, z: 4.0 }, // Increased scale from 0.5 to 1.0
+          { x: 0, y: 0, z: 0 },
+          [0.5, 0.5, 0.5],
+          false,
+          false 
+        );
+
+        builderPortal.transition(
+          "sceneBuilder.html",
+          {
+            x: 45, 
+            y: 0, 
+            z: 0 
+          },
+          metaverse
+        );
+
+      }
+      
+      MetaverseAPI.initializeApp(initMetaverse, "main");
+    </script>
+  </body>
+</html>

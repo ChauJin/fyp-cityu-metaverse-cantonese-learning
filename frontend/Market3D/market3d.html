@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- Programmer: TONG Wai Kit -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香港街市 3D - 粤语发音练习</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+        <link rel="stylesheet" href="./market3d.css">
+</head>
+<body>
+    <!-- Language selection screen -->
+    <div class="lang-select-screen" id="langSelectScreen">
+        <div class="lang-select-logo">🏪</div>
+        <div class="lang-select-title">香港街市 3D</div>
+        <div class="lang-select-subtitle">Cantonese Pronunciation Practice</div>
+        <div class="lang-select-buttons">
+            <div class="lang-select-btn" onclick="chooseLang('zh-CN')">
+                <div class="lang-flag">🇨🇳</div>
+                <div class="lang-label">简体中文</div>
+                <div class="lang-sub">Simplified Chinese</div>
+            </div>
+            <div class="lang-select-btn" onclick="chooseLang('en')">
+                <div class="lang-flag">🇬🇧</div>
+                <div class="lang-label">English</div>
+                <div class="lang-sub">英文</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language selector -->
+
+    <!-- Legacy login panel (disabled) -->
+    <div class="login-screen hidden" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title" data-i18n="login_title">🏪 香港街市</div>
+            <div class="login-subtitle" data-i18n="login_subtitle">3D 粤语发音练习系统</div>
+            <input type="text" class="login-input" id="usernameInput" data-i18n-placeholder="login_placeholder" placeholder="输入你的名称" maxlength="20">
+            <button class="login-btn primary" id="loginBtn" data-i18n="login_btn">登入</button>
+            <button class="login-btn secondary" id="registerBtn" data-i18n="register_btn">新用户注册</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- Loading screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-title" data-i18n="login_title">🏪 香港街市</div>
+        <div class="loading-subtitle" data-i18n="login_subtitle">3D 粤语发音练习系统</div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+        <div class="loading-text" id="loadingText" data-i18n="loading_scene">正在加载场景...</div>
+    </div>
+
+    <!-- Three.js scene container -->
+    <div id="gameContainer">
+        <canvas id="threeCanvas"></canvas>
+        <div id="css3dContainer"></div>
+        <div class="crosshair" id="crosshair"></div>
+    </div>
+
+    <!-- Market3D heads-up display -->
+    <div class="game-ui">
+        <div class="ui-panel">
+            <div class="ui-title">🏪 <span data-i18n="market_label">香港街市</span></div>
+            <div class="ui-value" id="marketName" data-i18n="market_name">旺角街市</div>
+        </div>
+        <div class="ui-panel is-clickable" id="wordsLearnedCard" role="button" tabindex="0" onclick="openLearnedWordsModal()">
+            <div class="ui-title">📚 <span data-i18n="words_learned">Words Learned</span></div>
+            <div class="ui-value" id="wordsLearned">0</div>
+        </div>
+    </div>
+
+    <!-- Current user and XP panel -->
+    <div class="xp-panel" id="xpPanel" aria-label="Current user status">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-info">
+            <div class="user-name" id="userName" data-i18n="guest">访客</div>
+            <div class="user-xp"><span id="userXP">0</span> XP</div>
+        </div>
+    </div>
+
+    <!-- Leaderboard button -->
+    <button class="leaderboard-btn" onclick="openLeaderboard()">
+        🏆 <span data-i18n="leaderboard">排行榜</span>
+    </button>
+
+    <!-- Leaderboard modal -->
+    <div class="leaderboard-modal" id="leaderboardModal">
+        <div class="leaderboard-content">
+            <button class="close-leaderboard" onclick="closeLeaderboard()">✕</button>
+            <div class="leaderboard-header">
+                <div class="leaderboard-title">🏆 <span data-i18n="leaderboard">排行榜</span></div>
+                <div class="leaderboard-subtitle" data-i18n="all_time_xp_ranking">总 XP 排名</div>
+            </div>
+            <div class="leaderboard-list" id="leaderboardList">
+                <!-- Leaderboard entries are rendered by market.js. -->
+            </div>
+            <button class="back-btn" onclick="closeLeaderboard()" data-i18n="back">返回</button>
+        </div>
+    </div>
+
+    <!-- League promotion modal -->
+        <div class="leaderboard-modal" id="learnedWordsModal">
+        <div class="leaderboard-content learned-words-content">
+            <button class="close-leaderboard" onclick="closeLearnedWordsModal()" aria-label="Close">✕</button>
+            <div class="leaderboard-header">
+                <div class="leaderboard-title">📚 Words Learned</div>
+                <div class="leaderboard-subtitle" id="learnedWordsSummary">0 items completed</div>
+            </div>
+            <div class="leaderboard-list learned-words-list" id="learnedWordsList"></div>
+            <button class="back-btn" onclick="closeLearnedWordsModal()">Close</button>
+        </div>
+    </div>
+<div class="league-up-modal" id="leagueUpModal">
+        <div class="league-up-content">
+            <div class="league-up-icon" id="leagueUpIcon">💎</div>
+            <div class="league-up-title" data-i18n="league_up">恭喜晋级！</div>
+            <div class="league-up-name" id="leagueUpName">翡翠联赛</div>
+            <button class="league-up-btn" onclick="closeLeagueUp()" data-i18n="continue_learning">继续学习</button>
+        </div>
+    </div>
+
+    <!-- Movement controls -->
+    <div class="controls-hint">
+        <div><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div>
+        <span data-i18n="move">移动</span>
+        <span class="key" data-i18n="mouse">鼠标</span>
+        <span data-i18n="turn">转向</span>
+        <span><span class="key">E</span> <span data-i18n="interact">互动</span></span>
+    </div>
+
+    <!-- Context-sensitive interaction prompt -->
+    <div class="interaction-hint" id="interactionHint">
+        <span data-i18n="press_e_interact">按 <strong>E</strong> 与摊档互动</span>
+    </div>
+
+    <!-- Minimap -->
+    <div class="minimap">
+        <div class="minimap-title" data-i18n="minimap">小地图</div>
+        <canvas class="minimap-canvas" id="minimapCanvas"></canvas>
+    </div>
+
+    <!-- Recording and evaluation status -->
+    <div class="status-bar" id="statusBar">
+        <span id="statusText"></span>
+    </div>
+
+    <!-- Stall vocabulary practice modal -->
+    <div class="practice-modal" id="practiceModal">
+        <div class="practice-content">
+            <div class="practice-header" id="practiceHeader">
+                <div class="stall-info">
+                    <div class="stall-icon" id="stallIcon">🥬</div>
+                    <div>
+                        <div class="stall-name" id="stallName">菜档</div>
+                        <div class="stall-desc" id="stallDesc">新鲜蔬菜，平靓正！</div>
+                    </div>
+                </div>
+                <button class="close-btn" id="closeModal">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <div class="practice-body" id="practiceBody">
+                <!-- Practice content is rendered by market.js. -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden audio player for recorded speech playback -->
+    <audio id="demoAudio" style="display: none;"></audio>
+
+    <!-- Millionaire Challenge interface -->
+    <div id="millionaireOverlay" class="millionaire-overlay" aria-hidden="true" inert>
+        <div class="millionaire-vignette"></div>
+
+        <div class="millionaire-shell">
+            <div class="millionaire-topbar">
+                <div class="millionaire-topbar-group">
+                    <div class="millionaire-hud-chip millionaire-timer" id="mTimer">⏱ 30</div>
+                    <div class="millionaire-hud-chip millionaire-round" id="mQuestionNum">Q1 / 15</div>
+                </div>
+                <div class="millionaire-topbar-actions">
+                    <button id="mMuteBtn" class="millionaire-utility-btn" onclick="window._millionaireToggleMute()">🔊 Mute</button>
+                    <button id="mQuitBtn" class="millionaire-utility-btn is-danger" onclick="window._millionaireExit()">Quit</button>
+                    <button id="mCashOutBtn" class="millionaire-cashout-btn" onclick="window._millionaireCashOut()">帶走獎金</button>
+                </div>
+            </div>
+
+            <aside class="millionaire-side millionaire-side--right">
+                <div class="millionaire-ladder-frame">
+                    <div class="millionaire-ladder-title">XP Ladder</div>
+                    <div id="prizeLadder" class="millionaire-ladder"></div>
+                </div>
+            </aside>
+
+            <div class="millionaire-bottom">
+                <div class="millionaire-logo-panel">
+                    <div class="millionaire-logo-wheel"></div>
+                    <div class="millionaire-logo-title">百萬富翁</div>
+                    <div class="millionaire-logo-sub">WHO WANTS TO BE A MILLIONAIRE</div>
+                </div>
+
+                <div id="millionaireVisualCard" class="millionaire-visual-card is-hidden"></div>
+
+                <div id="questionArea" class="millionaire-question-stack">
+                    <div class="millionaire-question-pod">
+                        <div id="qTypeTag" class="millionaire-type-tag"></div>
+                        <div id="questionText" class="millionaire-question-text"></div>
+                        <button id="listenBtn" class="millionaire-listen-btn" onclick="window._millionairePlayAudio()">再聽一次</button>
+                    </div>
+                    <div id="optionsGrid" class="millionaire-answer-grid"></div>
+                </div>
+            </div>
+
+            <div id="mResultScreen" class="millionaire-result-screen">
+                <div class="millionaire-result-card">
+                    <div id="mResultIcon" class="millionaire-result-icon"></div>
+                    <div id="mResultTitle" class="millionaire-result-title"></div>
+                    <div id="mResultXP" class="millionaire-result-xp"></div>
+                    <button class="millionaire-result-btn" onclick="window._millionaireExit()">返回市場</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js ES Modules -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "../../lib/three.js-master/build/three.module.js",
+            "three/addons/": "../../lib/three.js-master/examples/jsm/"
+        }
+    }
+    </script>
+
+        <script type="module" src="./market.js"></script>
+</body>
+</html>

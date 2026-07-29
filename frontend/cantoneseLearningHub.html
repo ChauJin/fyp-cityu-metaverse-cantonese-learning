@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<!-- Programmer: TONG Wai Kit -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cantonese Learning Hub</title>
+    <!-- Hub layout, HUD, and fallback interface styles -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            overflow: hidden;
+            font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+            background: #020617;
+            color: #f8fafc;
+        }
+
+        #scene-container {
+            position: fixed;
+            inset: 0;
+            cursor: none;
+        }
+
+        #scene-container.dragging {
+            cursor: none;
+        }
+
+        .hud {
+            position: fixed;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .hud-panel {
+            pointer-events: auto;
+            background: rgba(11, 18, 32, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.32);
+            backdrop-filter: blur(16px);
+        }
+
+        .hud-header {
+            top: 18px;
+            left: 18px;
+            max-width: min(420px, calc(100vw - 36px));
+            border-radius: 22px;
+            padding: 18px 20px;
+        }
+
+        .hud-header .eyebrow {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.22);
+            color: #bfdbfe;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .hud-header h1 {
+            margin-top: 12px;
+            font-size: clamp(28px, 4vw, 38px);
+            line-height: 1.05;
+        }
+
+        .hud-header p {
+            margin-top: 10px;
+            color: #dbeafe;
+            line-height: 1.55;
+            font-size: 15px;
+        }
+
+        .controls-panel {
+            left: 18px;
+            bottom: 18px;
+            border-radius: 18px;
+            padding: 14px 16px;
+            width: min(420px, calc(100vw - 36px));
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .controls-panel strong {
+            color: #ffffff;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 76px;
+            right: 18px;
+            z-index: 30;
+            border: none;
+            border-radius: 999px;
+            padding: 14px 22px;
+            background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+        }
+
+        .language-switcher {
+            position: fixed;
+            top: 134px;
+            right: 18px;
+            z-index: 30;
+            display: flex;
+            gap: 6px;
+            padding: 5px;
+            border-radius: 999px;
+            background: rgba(11, 18, 32, 0.82);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+        }
+
+        .language-switcher button {
+            border: none;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: transparent;
+            color: #cbd5e1;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .language-switcher button.active {
+            background: #0f766e;
+            color: #ffffff;
+        }
+
+        #logout-button {
+            position: fixed !important;
+            top: 18px !important;
+            right: 18px !important;
+        }
+
+        .status-chip {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 25;
+            min-width: 280px;
+            max-width: calc(100vw - 32px);
+            padding: 12px 18px;
+            border-radius: 999px;
+            text-align: center;
+            color: #e2e8f0;
+            font-size: 14px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            box-shadow: 0 18px 38px rgba(15, 23, 42, 0.28);
+            pointer-events: none;
+        }
+
+        .fallback-root {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at top left, rgba(255, 213, 169, 0.84), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(96, 165, 250, 0.72), transparent 32%),
+                linear-gradient(135deg, #fff8ef 0%, #eff6ff 100%);
+        }
+
+        .fallback-shell {
+            width: min(980px, 100%);
+            background: rgba(255, 255, 255, 0.92);
+            color: #10233d;
+            border-radius: 28px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 28px 60px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+        }
+
+        .fallback-hero {
+            padding: 28px 28px 20px;
+            background: linear-gradient(135deg, #ef7c1a 0%, #f59e0b 40%, #2563eb 100%);
+            color: white;
+        }
+
+        .fallback-hero h2 {
+            font-size: clamp(28px, 5vw, 44px);
+        }
+
+        .fallback-hero p {
+            margin-top: 10px;
+            line-height: 1.55;
+            max-width: 760px;
+        }
+
+        .fallback-content {
+            padding: 24px 28px 28px;
+        }
+
+        .fallback-note {
+            margin-bottom: 18px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .fallback-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .fallback-card {
+            width: 100%;
+            border: none;
+            border-radius: 22px;
+            padding: 22px;
+            text-align: left;
+            cursor: pointer;
+            color: #10233d;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 14px 30px rgba(38, 57, 88, 0.08);
+        }
+
+        .fallback-card.market {
+            background: linear-gradient(160deg, #fff2d8 0%, #ffe2a8 100%);
+        }
+
+        .fallback-card.tea {
+            background: linear-gradient(160deg, #f9efe7 0%, #f6d8bf 100%);
+        }
+
+        .fallback-card.subway {
+            background: linear-gradient(160deg, #e5f4ff 0%, #cae4ff 100%);
+        }
+
+        .fallback-card h3 {
+            font-size: 24px;
+        }
+
+        .fallback-card p {
+            margin-top: 10px;
+            color: #41516a;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .fallback-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .fallback-back {
+            border: none;
+            border-radius: 999px;
+            padding: 14px 22px;
+            background: #163d7a;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 860px) {
+            .fallback-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <!-- Local Three.js import mapping for modern browsers -->
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "../lib/three.js-master/build/three.module.js"
+          }
+        }
+    </script>
+</head>
+<body>
+    <!-- WebGL rendering surface -->
+    <div id="scene-container"></div>
+
+    <!-- Persistent instructions and navigation controls -->
+    <div class="hud hud-header hud-panel">
+        <span class="eyebrow" data-hub-i18n="eyebrow">CityU Metaverse</span>
+        <h1 data-hub-i18n="title">Cantonese Learning Hub</h1>
+        <p data-hub-i18n="intro">
+            Walk around the hub and go through a labelled door to continue your Cantonese learning journey.
+        </p>
+    </div>
+<!-- Persistent instructions and navigation controls -->
+    <div class="hud controls-panel hud-panel">
+        <strong data-hub-i18n="controls_label">Controls</strong><br />
+        <span data-hub-i18n="control_move">WASD - Move</span><br />
+        <span data-hub-i18n="control_run">SHIFT - Move faster</span><br />
+        <span data-hub-i18n="control_look">Drag mouse - Look around</span><br />
+        <span data-hub-i18n="control_enter">Walk into a doorway to enter a scene.</span>
+    </div>
+
+    <button class="back-button" id="backToMainBtn" type="button" data-hub-i18n="back_main">Back to Main Metaverse</button>
+
+    <div class="language-switcher" aria-label="Language">
+        <button type="button" data-hub-language="en">EN</button>
+        <button type="button" data-hub-language="zh-CN">简体中文</button>
+    </div>
+
+    <div class="status-chip" id="statusChip" data-hub-i18n="status_default">Walk to a door to enter a Cantonese learning scene.</div>
+
+    <!-- Accessible navigation fallback shown when the 3D hub cannot start -->
+    <div class="fallback-root" id="fallbackRoot">
+        <div class="fallback-shell">
+            <div class="fallback-hero">
+                <h2 data-hub-i18n="title">Cantonese Learning Hub</h2>
+                <p data-hub-i18n="fallback_intro">
+                    3D hub loading fallback. You can still enter the Market, Tea House, and MTR/Subway scenes from here.
+                </p>
+            </div>
+            <div class="fallback-content">
+                <p class="fallback-note" id="fallbackReason" data-hub-i18n="fallback_slow">
+                    The 3D hub is taking longer than expected. Use the fallback menu below if needed.
+                </p>
+                <div class="fallback-grid">
+                    <button class="fallback-card market" type="button" data-target="market">
+                        <h3 data-hub-i18n="market_scene">Market Scene</h3>
+                        <p data-hub-i18n="market_description">Enter the 3D wet market room for Cantonese vocabulary, pronunciation, quiz, and XP activities.</p>
+                    </button>
+                    <button class="fallback-card tea" type="button" data-target="tea">
+                        <h3 data-hub-i18n="tea_scene">Tea House Scene</h3>
+                        <p data-hub-i18n="tea_description">Continue the existing Tea House scene for Cantonese dining and conversation practice.</p>
+                    </button>
+                    <button class="fallback-card subway" type="button" data-target="subway">
+                        <h3 data-hub-i18n="subway_scene">MTR / Subway Scene</h3>
+                        <p data-hub-i18n="subway_description">Enter the existing station scene for transport vocabulary and scenario-based Cantonese learning.</p>
+                    </button>
+                </div>
+                <div class="fallback-actions">
+                    <span data-hub-i18n="fallback_note">Fallback mode only appears if the 3D room does not load properly.</span>
+                    <button class="fallback-back" id="fallbackBackBtn" type="button" data-hub-i18n="back_main">Back to Main Metaverse</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js room, first-person movement, door triggers, and scene routing -->
+    <script type="module">
+        import * as THREE from "three";
+        import MetaverseAPI from "./core/MetaverseApi.js";
+
+        const hubUrl = "./cantoneseLearningHub.html";
+        const marketReturnUrl = "../cantoneseLearningHub.html";
+        // Central route map for every learning-room door.
+        const sceneTargets = {
+            market: "./Market3D/market3d.html",
+            tea: "./cantoneseLearning.html",
+            subway: "./Subway.html",
+            main: "./main.html"
+        };
+
+        const container = document.getElementById("scene-container");
+        const statusChip = document.getElementById("statusChip");
+        const fallbackRoot = document.getElementById("fallbackRoot");
+        const fallbackReason = document.getElementById("fallbackReason");
+
+        let scene = null;
+        let camera = null;
+        let renderer = null;
+        let clock = null;
+        let animationFrame = null;
+        let isDragging = false;
+        let lastPointerX = 0;
+        let lastPointerY = 0;
+        let dragDistance = 0;
+        let transitionLocked = false;
+        let fallbackTimer = null;
+
+        const keys = {
+            KeyW: false,
+            KeyA: false,
+            KeyS: false,
+            KeyD: false,
+            ShiftLeft: false,
+            ShiftRight: false
+        };
+
+        const player = {
+            position: new THREE.Vector3(0, 2.05, 6.4),
+            yaw: 0,
+            pitch: 0.02,
+            walkSpeed: 4.6,
+            runSpeed: 7.2
+        };
+
+        const roomBounds = {
+            minX: -7.2,
+            maxX: 7.2,
+            minZ: -8.0,
+            maxZ: 8.0
+        };
+
+        const doorEntries = [];
+        const clickableDoorMeshes = [];
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const worldUp = new THREE.Vector3(0, 1, 0);
+
+        const hubTranslations = {
+            en: {
+                eyebrow: "CityU Metaverse",
+                title: "Cantonese Learning Hub",
+                intro: "Walk around the hub and go through a labelled door to continue your Cantonese learning journey.",
+                controls_label: "Controls",
+                control_move: "WASD - Move",
+                control_run: "SHIFT - Move faster",
+                control_look: "Drag mouse - Look around",
+                control_enter: "Walk into a doorway to enter a scene.",
+                back_main: "Back to Main Metaverse",
+                status_default: "Walk to a door to enter a Cantonese learning scene.",
+                fallback_intro: "3D hub loading fallback. You can still enter the Market, Tea House, and MTR/Subway scenes from here.",
+                fallback_slow: "The 3D hub is taking longer than expected. Use the fallback menu below if needed.",
+                fallback_failed: "The 3D hub could not be started. Use the fallback menu below.",
+                fallback_note: "Fallback mode only appears if the 3D room does not load properly.",
+                market_scene: "Market Scene",
+                market_description: "Enter the 3D wet market room for Cantonese vocabulary, pronunciation, quiz, and XP activities.",
+                tea_scene: "Tea House Scene",
+                tea_description: "Continue the existing Tea House scene for Cantonese dining and conversation practice.",
+                subway_scene: "MTR / Subway Scene",
+                subway_description: "Enter the existing station scene for transport vocabulary and scenario-based Cantonese learning.",
+                university_concourse: "University Concourse",
+                choose_scene: "Choose a Cantonese Learning Scene",
+                status_loading: "Loading 3D Cantonese Learning Hub...",
+                status_near: "Near {label}. Walk into it to enter.",
+                entering_market: "Entering Market Scene...",
+                entering_tea: "Entering Tea House Scene...",
+                entering_subway: "Entering MTR / Subway Scene...",
+                entering_main: "Returning to Main Metaverse..."
+            },
+            "zh-CN": {
+                eyebrow: "香港城市大学元宇宙",
+                title: "粤语学习中心",
+                intro: "在学习中心内移动，并通过有标示的门进入不同粤语学习场景。",
+                controls_label: "操作说明",
+                control_move: "WASD - 移动",
+                control_run: "SHIFT - 加速移动",
+                control_look: "拖动鼠标 - 环顾四周",
+                control_enter: "点击门，或走进门口以进入场景。",
+                back_main: "返回主元宇宙",
+                status_default: "走近或点击一道门，进入粤语学习场景。",
+                fallback_intro: "3D 学习中心后备菜单。你仍可在此进入街市、茶楼及港铁场景。",
+                fallback_slow: "3D 学习中心载入时间较长，如有需要可使用以下后备菜单。",
+                fallback_failed: "3D 学习中心未能启动，请使用以下后备菜单。",
+                fallback_note: "只有在 3D 房间未能正常载入时，才会显示后备模式。",
+                market_scene: "街市场景",
+                market_description: "进入 3D 湿货街市，学习粤语词汇、练习发音、参与问答并赚取 XP。",
+                tea_scene: "茶楼场景",
+                tea_description: "进入现有茶楼场景，练习粤语饮食词汇及对话。",
+                subway_scene: "港铁场景",
+                subway_description: "进入现有车站场景，学习交通词汇及情境粤语。",
+                university_concourse: "大学大堂",
+                choose_scene: "选择粤语学习场景",
+                status_loading: "正在载入 3D 粤语学习中心……",
+                status_near: "已靠近{label}。点击门或走进门口即可进入。",
+                entering_market: "正在进入街市场景……",
+                entering_tea: "正在进入茶楼场景……",
+                entering_subway: "正在进入港铁场景……",
+                entering_main: "正在返回主元宇宙……"
+            }
+        };
+
+        let currentHubLanguage = localStorage.getItem("cantonese_lang") === "zh-CN" ? "zh-CN" : "en";
+        let hubStarted = false;
+
+        function hubText(key, replacements = {}) {
+            let value = hubTranslations[currentHubLanguage]?.[key] || hubTranslations.en[key] || key;
+            Object.entries(replacements).forEach(([name, replacement]) => {
+                value = value.replace(`{${name}}`, replacement);
+            });
+            return value;
+        }
+
+        function applyHubLanguage() {
+            document.documentElement.lang = currentHubLanguage;
+            document.title = hubText("title");
+            document.querySelectorAll("[data-hub-i18n]").forEach((element) => {
+                element.textContent = hubText(element.dataset.hubI18n);
+            });
+            document.querySelectorAll("[data-hub-language]").forEach((button) => {
+                button.classList.toggle("active", button.dataset.hubLanguage === currentHubLanguage);
+            });
+        }
+
+        function bindLanguageButtons() {
+            document.querySelectorAll("[data-hub-language]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const nextLanguage = button.dataset.hubLanguage;
+                    if (!hubTranslations[nextLanguage] || nextLanguage === currentHubLanguage) return;
+                    localStorage.setItem("cantonese_lang", nextLanguage);
+                    window.location.reload();
+                });
+            });
+        }
+
+        function startHub() {
+            if (hubStarted) return;
+            hubStarted = true;
+            attachUiEvents();
+            init();
+        }
+
+        applyHubLanguage();
+        bindLanguageButtons();
+        MetaverseAPI.initializeApp(startHub, "main").catch((error) => {
+            console.error("Hub authentication initialization failed.", error);
+        });
+
+        // Keep both the 3D and fallback navigation controls on the same routes.
+        function attachUiEvents() {
+            document.getElementById("backToMainBtn").addEventListener("click", () => {
+                window.location.href = sceneTargets.main;
+            });
+
+            document.getElementById("fallbackBackBtn").addEventListener("click", () => {
+                window.location.href = sceneTargets.main;
+            });
+
+            document.querySelectorAll("[data-target]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    enterScene(button.dataset.target);
+                });
+            });
+        }
+
+        function setStatus(message) {
+            statusChip.textContent = message;
+        }
+
+        function showFallback(message) {
+            fallbackReason.textContent = message;
+            fallbackRoot.style.display = "flex";
+        }
+
+        function hideFallback() {
+            fallbackRoot.style.display = "none";
+        }
+
+        // Initialise the lightweight Three.js hub and fall back safely on failure.
+        function init() {
+            try {
+                hideFallback();
+                setStatus(hubText("status_loading"));
+
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xeaf2ff);
+                scene.fog = new THREE.Fog(0xeaf2ff, 8, 24);
+
+                camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 100);
+                updateCameraTransform();
+
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+                // Reduce high-DPI rendering cost on the demo machine.
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                container.innerHTML = "";
+                container.appendChild(renderer.domElement);
+
+                clock = new THREE.Clock();
+
+                buildRoom();
+                buildDoors();
+                bindSceneEvents();
+                startFallbackWatch();
+                animate();
+
+                hideFallback();
+                setStatus(hubText("status_default"));
+            } catch (error) {
+                console.error("Hub 3D init failed.", error);
+                showFallback(hubText("fallback_failed"));
+            }
+        }
+
+        // Build the room shell, lighting, floor guide, and fixed visual elements.
+        function buildRoom() {
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+            scene.add(ambientLight);
+
+            const sunLight = new THREE.DirectionalLight(0xffffff, 0.82);
+            sunLight.position.set(4, 10, 6);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 1024;
+            sunLight.shadow.mapSize.height = 1024;
+            sunLight.shadow.camera.left = -12;
+            sunLight.shadow.camera.right = 12;
+            sunLight.shadow.camera.top = 12;
+            sunLight.shadow.camera.bottom = -12;
+            scene.add(sunLight);
+
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(18, 20),
+                new THREE.MeshStandardMaterial({
+                    color: 0xdbe5f0,
+                    roughness: 0.92,
+                    metalness: 0.02
+                })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const ceiling = new THREE.Mesh(
+                new THREE.PlaneGeometry(18, 20),
+                new THREE.MeshStandardMaterial({
+                    color: 0xf9fbff,
+                    roughness: 0.86,
+                    side: THREE.DoubleSide
+                })
+            );
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.y = 6.4;
+            scene.add(ceiling);
+
+            const wallMaterial = new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                roughness: 0.88
+            });
+
+            const accentMaterial = new THREE.MeshStandardMaterial({
+                color: 0xc8daf7,
+                roughness: 0.82
+            });
+
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(18, 6.4, 0.4), wallMaterial);
+            backWall.position.set(0, 3.2, -8.2);
+            scene.add(backWall);
+
+            const frontWall = new THREE.Mesh(new THREE.BoxGeometry(18, 6.4, 0.4), accentMaterial);
+            frontWall.position.set(0, 3.2, 8.2);
+            scene.add(frontWall);
+
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6.4, 16.4), wallMaterial);
+            leftWall.position.set(-9, 3.2, 0);
+            scene.add(leftWall);
+
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6.4, 16.4), wallMaterial);
+            rightWall.position.set(9, 3.2, 0);
+            scene.add(rightWall);
+
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0xa7c4ef,
+                roughness: 0.74
+            });
+
+            const matStrip = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.06, 3.2), mat);
+            matStrip.position.set(0, 0.03, -3.2);
+            matStrip.receiveShadow = true;
+            scene.add(matStrip);
+
+            const floorGuide = createFloorLabel(hubText("choose_scene"), "#f8fafc", "rgba(23, 52, 93, 0.92)");
+            floorGuide.position.set(0, 0.08, -3.2);
+            floorGuide.rotation.x = -Math.PI / 2;
+            scene.add(floorGuide);
+        }
+
+        // Register the three learning scenes and the University Concourse exit.
+        function buildDoors() {
+            createDoor({
+                sceneKey: "market",
+                label: hubText("market_scene"),
+                accent: 0xef8b1e,
+                x: -5.0
+            });
+            createDoor({
+                sceneKey: "tea",
+                label: hubText("tea_scene"),
+                accent: 0x9a6d4f,
+                x: 0
+            });
+            createDoor({
+                sceneKey: "subway",
+                label: hubText("subway_scene"),
+                accent: 0x7c3aed,
+                x: 5.0
+            });
+            createDoor({
+                sceneKey: "main",
+                label: hubText("university_concourse"),
+                accent: 0x173f7a,
+                x: 0,
+                z: 7.98,
+                rotationY: Math.PI,
+                castShadow: false,
+                triggerMin: { x: -1.35, y: 0, z: 7.05 },
+                triggerMax: { x: 1.35, y: 3.6, z: 7.75 }
+            });
+        }
+
+        // Create a labelled door plus its click target and walk-in trigger volume.
+        function createDoor(config) {
+            const group = new THREE.Group();
+            const doorZ = config.z ?? -7.98;
+            group.position.set(config.x, 0, doorZ);
+            group.rotation.y = config.rotationY ?? 0;
+
+            const frameMaterial = new THREE.MeshStandardMaterial({
+                color: 0x6b4f36,
+                roughness: 0.8
+            });
+            const doorMaterial = new THREE.MeshStandardMaterial({
+                color: config.accent,
+                roughness: 0.54,
+                metalness: 0.08
+            });
+            const handleMaterial = new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                roughness: 0.25,
+                metalness: 0.65
+            });
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 4.6, 0.28), frameMaterial);
+            frame.position.y = 2.3;
+            frame.castShadow = config.castShadow !== false;
+            frame.receiveShadow = true;
+            group.add(frame);
+
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.8, 0.16), doorMaterial);
+            panel.position.set(0, 2.1, 0.14);
+            panel.castShadow = config.castShadow !== false;
+            panel.receiveShadow = true;
+            panel.userData.sceneKey = config.sceneKey;
+            group.add(panel);
+
+            const handle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 18, 18), handleMaterial);
+            handle.position.set(0.78, 2.06, 0.28);
+            handle.userData.sceneKey = config.sceneKey;
+            group.add(handle);
+
+            const accentPlate = new THREE.Mesh(
+                new THREE.BoxGeometry(1.56, 0.34, 0.08),
+                new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    roughness: 0.38
+                })
+            );
+            accentPlate.position.set(0, 3.2, 0.24);
+            accentPlate.userData.sceneKey = config.sceneKey;
+            group.add(accentPlate);
+
+            const labelSign = createLabelSign(config.label, "#3a577a", "rgba(255, 255, 255, 0.96)");
+            labelSign.position.set(0, 5.28, 0.22);
+            group.add(labelSign);
+
+            const floorMarker = new THREE.Mesh(
+                new THREE.BoxGeometry(2.6, 0.05, 1.3),
+                new THREE.MeshStandardMaterial({
+                    color: config.accent,
+                    transparent: true,
+                    opacity: 0.3
+                })
+            );
+            floorMarker.position.set(0, 0.03, 0.74);
+            floorMarker.receiveShadow = true;
+            group.add(floorMarker);
+
+            scene.add(group);
+
+            clickableDoorMeshes.push(panel, handle, accentPlate);
+            doorEntries.push({
+                sceneKey: config.sceneKey,
+                label: config.label,
+                group,
+                triggerBox: new THREE.Box3(
+                    new THREE.Vector3(
+                        config.triggerMin?.x ?? (config.x - 1.35),
+                        config.triggerMin?.y ?? 0,
+                        config.triggerMin?.z ?? -7.45
+                    ),
+                    new THREE.Vector3(
+                        config.triggerMax?.x ?? (config.x + 1.35),
+                        config.triggerMax?.y ?? 3.6,
+                        config.triggerMax?.z ?? -6.15
+                    )
+                )
+            });
+        }
+
+        function createLabelSign(text, textColor, backgroundColor) {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1024;
+            canvas.height = 256;
+            const context = canvas.getContext("2d");
+
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = backgroundColor;
+            context.beginPath();
+            drawRoundedRect(context, 24, 38, 976, 180, 44);
+            context.fill();
+
+            context.fillStyle = textColor;
+            context.font = "700 72px Segoe UI";
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+            context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            const material = new THREE.MeshBasicMaterial({
+                map: texture,
+                transparent: true,
+                side: THREE.DoubleSide
+            });
+
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 0.72), material);
+            return sign;
+        }
+
+        function createFloorLabel(text, textColor, backgroundColor) {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1536;
+            canvas.height = 320;
+            const context = canvas.getContext("2d");
+
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = backgroundColor;
+            context.beginPath();
+            drawRoundedRect(context, 28, 26, 1480, 268, 56);
+            context.fill();
+
+            context.fillStyle = textColor;
+            context.font = "700 88px Segoe UI";
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+            context.fillText(text, canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            const material = new THREE.MeshBasicMaterial({
+                map: texture,
+                transparent: true,
+                side: THREE.DoubleSide
+            });
+
+            return new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.42), material);
+        }
+
+        function drawRoundedRect(context, x, y, width, height, radius) {
+            const safeRadius = Math.min(radius, width / 2, height / 2);
+            context.moveTo(x + safeRadius, y);
+            context.lineTo(x + width - safeRadius, y);
+            context.quadraticCurveTo(x + width, y, x + width, y + safeRadius);
+            context.lineTo(x + width, y + height - safeRadius);
+            context.quadraticCurveTo(x + width, y + height, x + width - safeRadius, y + height);
+            context.lineTo(x + safeRadius, y + height);
+            context.quadraticCurveTo(x, y + height, x, y + height - safeRadius);
+            context.lineTo(x, y + safeRadius);
+            context.quadraticCurveTo(x, y, x + safeRadius, y);
+            context.closePath();
+        }
+
+        // Bind keyboard movement, drag-to-look, resizing, and door clicks.
+        function bindSceneEvents() {
+            window.addEventListener("resize", onResize);
+            window.addEventListener("keydown", onKeyDown);
+            window.addEventListener("keyup", onKeyUp);
+            container.addEventListener("mousedown", onMouseDown);
+            window.addEventListener("mouseup", onMouseUp);
+            window.addEventListener("blur", onMouseUp);
+            window.addEventListener("mousemove", onMouseMove);
+            container.addEventListener("click", onSceneClick);
+            container.addEventListener("contextmenu", (event) => event.preventDefault());
+        }
+
+        function onResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onKeyDown(event) {
+            if (event.code in keys) {
+                keys[event.code] = true;
+            }
+        }
+
+        function onKeyUp(event) {
+            if (event.code in keys) {
+                keys[event.code] = false;
+            }
+        }
+
+        function onMouseDown(event) {
+            if (event.button !== 0 && event.button !== 2) return;
+            isDragging = true;
+            lastPointerX = event.clientX;
+            lastPointerY = event.clientY;
+            dragDistance = 0;
+            container.classList.add("dragging");
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            container.classList.remove("dragging");
+        }
+
+        function onMouseMove(event) {
+            if (!isDragging || transitionLocked) return;
+            const deltaX = event.clientX - lastPointerX;
+            const deltaY = event.clientY - lastPointerY;
+            lastPointerX = event.clientX;
+            lastPointerY = event.clientY;
+            dragDistance += Math.abs(deltaX) + Math.abs(deltaY);
+
+            player.yaw -= deltaX * 0.0032;
+            player.pitch -= deltaY * 0.0014;
+            player.pitch = THREE.MathUtils.clamp(player.pitch, -0.16, 0.16);
+        }
+
+        function onSceneClick(event) {
+            if (transitionLocked || !camera) return;
+            if (dragDistance > 6) {
+                dragDistance = 0;
+                return;
+            }
+
+            const rect = container.getBoundingClientRect();
+            pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(clickableDoorMeshes, false);
+            if (!hits.length) return;
+
+            const sceneKey = hits[0].object.userData.sceneKey;
+            if (sceneKey) {
+                enterScene(sceneKey);
+            }
+        }
+
+        function updateCameraTransform() {
+            camera.rotation.order = "YXZ";
+            camera.position.copy(player.position);
+            camera.rotation.y = player.yaw;
+            camera.rotation.x = player.pitch;
+        }
+
+        // Move relative to camera yaw while keeping the player inside the room.
+        function updateMovement(delta) {
+            const moveForward = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+            const moveSide = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+
+            if (!moveForward && !moveSide) {
+                return;
+            }
+
+            const currentSpeed = keys.ShiftLeft || keys.ShiftRight ? player.runSpeed : player.walkSpeed;
+            const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+            const right = new THREE.Vector3().crossVectors(forward, worldUp).normalize();
+            const direction = new THREE.Vector3();
+
+            direction.addScaledVector(forward, moveForward);
+            direction.addScaledVector(right, moveSide);
+
+            if (!direction.lengthSq()) {
+                return;
+            }
+
+            direction.normalize();
+            const nextPosition = player.position.clone().addScaledVector(direction, currentSpeed * delta);
+            nextPosition.x = THREE.MathUtils.clamp(nextPosition.x, roomBounds.minX, roomBounds.maxX);
+            nextPosition.z = THREE.MathUtils.clamp(nextPosition.z, roomBounds.minZ, roomBounds.maxZ);
+            player.position.copy(nextPosition);
+        }
+
+        // Enter a scene when the player crosses a doorway trigger volume.
+        function updateDoorTriggers() {
+            let nearestDoor = null;
+            let nearestDistance = Number.POSITIVE_INFINITY;
+
+            for (const door of doorEntries) {
+                if (door.triggerBox.containsPoint(player.position)) {
+                    enterScene(door.sceneKey);
+                    return;
+                }
+
+                const doorCenter = door.group.position.clone();
+                const distance = player.position.distanceTo(doorCenter);
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearestDoor = door;
+                }
+            }
+
+            if (!nearestDoor) {
+                setStatus(hubText("status_default"));
+                return;
+            }
+
+            if (nearestDistance < 2.6) {
+                setStatus(hubText("status_near", { label: nearestDoor.label }));
+            } else {
+                setStatus(hubText("status_default"));
+            }
+        }
+
+        function startFallbackWatch() {
+            if (fallbackTimer) {
+                window.clearTimeout(fallbackTimer);
+            }
+
+            fallbackTimer = window.setTimeout(() => {
+                if (!renderer || !scene || !camera) {
+                    showFallback(hubText("fallback_slow"));
+                }
+            }, 9000);
+        }
+
+        function animate() {
+            animationFrame = window.requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+
+            updateMovement(delta);
+            updateCameraTransform();
+            updateDoorTriggers();
+            renderer.render(scene, camera);
+        }
+
+        // Store the Market3D return route before navigating to the selected room.
+        function enterScene(sceneKey) {
+            if (transitionLocked) return;
+            const target = sceneTargets[sceneKey];
+            if (!target) return;
+
+            transitionLocked = true;
+
+            if (sceneKey === "market") {
+                localStorage.setItem("market3d_return_url", marketReturnUrl);
+            }
+
+            if (sceneKey === "market") {
+                setStatus(hubText("entering_market"));
+            } else if (sceneKey === "tea") {
+                setStatus(hubText("entering_tea"));
+            } else if (sceneKey === "subway") {
+                setStatus(hubText("entering_subway"));
+            } else if (sceneKey === "main") {
+                setStatus(hubText("entering_main"));
+            }
+
+            window.location.replace(target);
+        }
+    </script>
+</body>
+</html>

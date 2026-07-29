@@ -1,0 +1,130 @@
+NEW FILES
+
+backend/requirements.txt
+Destination: C:\xampp\htdocs\metaverse\requirements-market3d.txt
+Purpose: Python dependencies for the Market3D Flask pronunciation backend.
+
+backend/Market3D/app.py
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\app.py
+Purpose: Flask API for pronunciation evaluation, Jyutping conversion, audio serving, and optional standalone fallback user endpoints.
+
+backend/Market3D/config.py
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\config.py
+Purpose: Backend paths, Whisper model setting, scoring threshold, upload directory, and Flask host/port configuration.
+
+backend/Market3D/evaluator.py
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\evaluator.py
+Purpose: Whisper transcription, PyCantonese conversion, CER diagnostics, and Jyutping similarity scoring.
+
+backend/api/market3d_progress.php
+Destination: C:\xampp\htdocs\metaverse\api\market3d_progress.php
+Purpose: PHP API for authenticated Market3D progress, completed vocabulary, Words Learned, leaderboard, and Millionaire Challenge XP rewards.
+
+backend/sql/20260723_market3d_progress.sql
+Destination: C:\xampp\htdocs\metaverse\db\migrations\20260723_market3d_progress.sql
+Purpose: MySQL schema migration for `market3d_progress` and `market3d_completed_items`.
+
+frontend/cantoneseLearningHub.html
+Destination: C:\xampp\htdocs\metaverse\frontend\cantoneseLearningHub.html
+Purpose: Bilingual 3D hub for entering Market3D, Tea House, Subway, and returning to the main Metaverse.
+
+frontend/Market3D/market3d.html
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market3d.html
+Purpose: Market3D page shell, UI panels, practice modal, leaderboard, Words Learned modal, and Millionaire Challenge overlay.
+
+frontend/Market3D/market.js
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market.js
+Purpose: Latest Market3D scene logic, pronunciation recording, server-backed progress API calls, localStorage fallback/migration, XP, Words Learned, leaderboard, and quiz rewards.
+
+frontend/Market3D/market3d.css
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market3d.css
+Purpose: Styling for Market3D HUD, practice modal, language selection, leaderboard, Words Learned, and Millionaire Challenge.
+
+frontend/Market3D/market3d-i18n.js
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market3d-i18n.js
+Purpose: English and Simplified Chinese UI text for Market3D.
+
+frontend/Market3D/market3d-millionaire.js
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market3d-millionaire.js
+Purpose: Built-in Millionaire Challenge question bank, prize ladder, and external question-bank URL helper.
+
+frontend/Market3D/market3d-scene.js
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market3d-scene.js
+Purpose: Market3D scene configuration and five-stall Cantonese vocabulary data.
+
+frontend/Market3D/market3d-ui.js
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\market3d-ui.js
+Purpose: Market3D league and UI helper definitions.
+
+frontend/Market3D/millionaire-question-bank.json
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\millionaire-question-bank.json
+Purpose: External Millionaire Challenge quiz data.
+
+frontend/Market3D/VOCABULARY_GUIDE.md
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\VOCABULARY_GUIDE.md
+Purpose: Short guide for maintaining the embedded Market3D vocabulary list.
+
+assets/Market3D/src/assets/Market/exit_beam.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\exit_beam.glb
+Purpose: Market3D exit model.
+
+assets/Market3D/src/assets/Market/ground.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\ground.glb
+Purpose: Market3D ground model.
+
+assets/Market3D/src/assets/Market/stall_bbq.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\stall_bbq.glb
+Purpose: BBQ stall model.
+
+assets/Market3D/src/assets/Market/stall_fish.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\stall_fish.glb
+Purpose: Fish stall model.
+
+assets/Market3D/src/assets/Market/stall_fruit.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\stall_fruit.glb
+Purpose: Fruit stall model.
+
+assets/Market3D/src/assets/Market/stall_meat.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\stall_meat.glb
+Purpose: Meat stall model.
+
+assets/Market3D/src/assets/Market/stall_vegetable.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\stall_vegetable.glb
+Purpose: Vegetable stall model.
+
+assets/Market3D/src/assets/Market/waiter.glb
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\waiter.glb
+Purpose: Market3D NPC model.
+
+assets/Market3D/src/assets/Market/Wall Texture/exit.png
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\Wall Texture\exit.png
+Purpose: Exit sign texture.
+
+assets/Market3D/src/assets/Market/Wall Texture/wall_tile_pattern.png
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\assets\Market\Wall Texture\wall_tile_pattern.png
+Purpose: Market wall tile texture.
+
+assets/Market3D/src/sound/Who Wants To Be A Millionaire - Full.mp3
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\sound\Who Wants To Be A Millionaire - Full.mp3
+Purpose: Millionaire Challenge background audio.
+
+assets/Market3D/src/sound/last10sCountDown.mp3
+Destination: C:\xampp\htdocs\metaverse\frontend\Market3D\src\sound\last10sCountDown.mp3
+Purpose: Millionaire Challenge final-countdown audio.
+
+MODIFIED FILES
+
+modified_metaverse_files/frontend/main.html
+Original destination: C:\xampp\htdocs\metaverse\frontend\main.html
+Change: Routes Cantonese-learning entry targets through Cantonese Learning Hub.
+Backup before replacing: Yes
+
+modified_metaverse_files/frontend/cantoneseLearning.html
+Original destination: C:\xampp\htdocs\metaverse\frontend\cantoneseLearning.html
+Change: Returns Tea House completion/exit flow to Cantonese Learning Hub.
+Backup before replacing: Yes
+
+modified_metaverse_files/frontend/Subway.html
+Original destination: C:\xampp\htdocs\metaverse\frontend\Subway.html
+Change: Returns Subway completion/exit flow to Cantonese Learning Hub.
+Backup before replacing: Yes

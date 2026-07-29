@@ -1,0 +1,12 @@
+.venv/
+node_modules/
+uploads/
+models/
+*.zip
+*.log
+*.tmp
+users_data.json
+*.sqlite
+*.db
+.env
+api/config.php

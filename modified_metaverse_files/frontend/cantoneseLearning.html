@@ -1,0 +1,1090 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cantonese Learning Scene</title>
+    <style>
+                * {
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                }
+
+                body {
+                    /*text for content */
+                    font-family: "Calibri", serif;
+                    overflow: hidden;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: fit-content;
+                    height: 100vh;
+                    background-color: #1a1a1a;
+                    color: rgb(0, 0, 0);
+                    /*question text color*/
+                }
+
+                #scene-container {
+                    position: absolute;
+                    width: 100%;
+                    height: 100%;
+                }
+
+                #task-box {
+                    position: absolute;
+                    top: 20px;
+                    right: 20px;
+                    background: rgb(255, 255, 255);
+                    border: 0px solid #b3b3b39d;
+                    border-radius: 6px;
+                    padding: 10px;
+                    width: 250px;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.041);
+                }
+
+                #quiz-container {
+                    position: absolute;
+                    top: 20px;
+                    left: 20%;
+                    transform: translateX(-50%);
+                    background: rgb(255, 255, 255);
+                    padding: 20px;
+                    border-radius: 10px;
+                    /*Rounded corners*/
+                    text-align: center;
+                    z-index: 1000;
+                    max-width: 30%;
+                    display: none;
+                    min-height: 150px;
+                    border: none;
+                    overflow: hidden;
+                }
+
+                #final-score-container {
+                    position: absolute;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgb(255, 255, 255);
+                    padding: 20px;
+                    border-radius: 10px;
+                    /*Rounded corners*/
+                    text-align: center;
+                    z-index: 1000;
+                    max-width: 90%;
+                    display: none;
+                    min-height: 100px;
+                    border: none;
+                    overflow: hidden;
+                }
+
+                #quiz button {
+                    margin-top: 10px;
+                    padding: 10px;
+                    background-color: #1b89f7;
+                    border: none;
+                    color: white;
+                    cursor: pointer;
+                    border-radius: 5px;
+                    width: 100%;
+                    justify-content: right;
+                    /* Center icon horizontally */
+                }
+
+                /* Fix for floating settings button */
+                #open-settings-btn {
+                    width: auto !important;
+                    min-width: 80px;
+                    max-width: 200px;
+                    position: fixed;
+                    top: 10px;
+                    left: 10px;
+                    z-index: 3000;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    background: black;
+                    color: white;
+                    border: 1px solid rgba(255,255,255,0.2);
+                    border-radius: 10px;
+                    font-size: 1em;
+                    font-weight: 600;
+                    padding: 6px 12px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                }
+
+                #quiz button:hover {
+                    background-color: #3995f1;
+                }
+
+                .no-hover-effect {
+                    pointer-events: none;
+                }
+
+                .answer-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 10px;
+                    margin-top: 10px;
+                }
+
+                .answer-btn {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    background: rgba(255, 255, 255, 0.856);
+                    border-radius: 5px;
+                    cursor: pointer;
+                    height: 120px;
+                    overflow: auto;
+                    color: black;
+                    /* Set text color to black */
+                    border: 1px solid rgba(0, 0, 0, 0.527);
+                    /* Border for better visibility */
+                    transition: background-color 0.3s;
+                    /* Smooth transition on hover */
+                }
+
+                .answer-container {
+                    position: relative;
+                    /* Make the container relative for absolute positioning */
+                }
+
+                .submit-answer-btn {
+                    position: absolute;
+                    /* Position the button absolutely */
+                    bottom: 10px;
+                    /* Adjust as needed for spacing from the bottom */
+                    right: 10px;
+                    /* Adjust as needed for spacing from the right */
+                    padding: 10px 20px;
+                    /* Add padding for better appearance */
+                }
+
+                .answer-btn.selected {
+                    background: #1b84ec;
+                }
+
+                #submit-answer-btn:hover {
+                    background-color: #0056b3;
+                    /* Darker shade on hover */
+                }
+
+                .next-question-btn {
+                    position: absolute;
+                    /* Position the button absolutely */
+                    bottom: 10px;
+                    /* Adjust as needed for spacing from the bottom */
+                    right: 10px;
+                    /* Adjust as needed for spacing from the right */
+                    padding: 10px 20px;
+                    /* Add padding for better appearance */
+                }
+
+                    .next-question-btn.selected {
+                        background: #1b84ec;
+                    }
+
+                #next-question-btn:hover {
+                    background-color: #0056b3;
+                    /* Darker shade on hover */
+                }
+
+                #result,
+                #final-score {
+                    /*the rectangle is from them*/
+                    margin-top: 10px;
+                    font-size: 18px;
+                    padding: 5px;
+                    width: 100%;
+                    max-width: 600px;
+                    margin: 20px auto;
+                    min-height: 30px;
+                }
+
+                .recording-btn {
+                    padding: 10px 20px;
+                    margin: 5px;
+                    border-radius: 5px;
+                    background-color: #007bff;
+                    color: white;
+                    border: none;
+                    cursor: pointer;
+                }
+
+                    .recording-btn:disabled {
+                        background-color: #ccc;
+                        cursor: not-allowed;
+                    }
+
+                #recording-status {
+                    margin: 10px 0;
+                    font-weight: bold;
+                }
+
+                /* Write the words to be read here */
+                /* .reading-answer-container { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        */
+                .comparison-container {
+                    margin-top: 10px;
+                    padding: 10px;
+                    border: 1px solid #ccc;
+                    border-radius: 5px;
+                    background: rgba(204, 12, 12, 0.1);
+                }
+
+                .answer-btn img {
+                    max-width: 100%;
+                    /* Ensure images don't overflow */
+                    max-height: 100%;
+                    /* Maintain aspect ratio */
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    /* Keep the image within bounds */
+                    display: block;
+                }
+
+                /* For play audio question Q2 styling of buttons */
+                .buttons-container {
+                    display: flex;
+                    flex-direction: column;
+                    /* Stack items vertically */
+                    align-items: flex-start;
+                    /* Align items to the left */
+                }
+
+                .play-audio-btn {
+                    background: transparent;
+                    /* No background */
+                    border: none;
+                    /* Remove border */
+                    cursor: pointer;
+                    /* Pointer cursor on hover */
+                    padding: 0;
+                    /* Remove padding */
+                }
+
+                .audio-icon {
+                    width: 50px;
+                    /* Size of the icon */
+                    height: 50px;
+                    /* Size of the icon */
+                    border-radius: 50%;
+                    /* Make it round */
+                    background-color: #f0f0f0;
+                    /* Optional: background color for visibility */
+                    padding: 10px;
+                    /* Padding around the image */
+                }
+
+                .instruction-text {
+                    margin-top: 10px;
+                    /* Space above instruction text */
+                    font-size: 16px;
+                    /* Adjust font size as needed */
+                }
+
+                .user-text {
+                    margin-top: 5px;
+                    /* Space above user text */
+                    font-size: 18px;
+                    /* Adjust font size as needed */
+                }
+
+                .round-button-container {
+                    display: flex;
+                    align-items: center;
+                    margin-top: 20px;
+                    /* Adjust margin as needed */
+                }
+
+                .round-button {
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                    border: none;
+                    background-color: #007bff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    transition: background-color 0.3s;
+                }
+
+                    .round-button:hover {
+                        background-color: #0056b3;
+                    }
+
+                    .round-button img {
+                        width: 25px;
+                        height: 25px;
+                        object-fit: contain;
+                        /* Ensure image maintains aspect ratio */
+                    }
+
+                .round-button-text {
+                    margin-left: 10px;
+                    font-size: 22px;
+                    color: rgb(0, 0, 0);
+                    /* Adjust text color */
+                }
+
+                .large-round-button-container {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    /* Center the button */
+                    margin-top: 10px;
+                    /* Optional: space above the button */
+                    width: 100%;
+                    /* Allow it to take full width for center alignment */
+                    margin-bottom: 30px;
+                    /* Adjust margin as needed */
+                }
+
+                .large-round-button {
+                    width: 100px;
+                    /* Increase width */
+                    height: 100px;
+                    /* Increase height */
+                    border-radius: 50%;
+                    border: none;
+                    background-color: #007bff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    transition: background-color 0.3s;
+                }
+
+                    .large-round-button:hover {
+                        background-color: #0056b3;
+                        /*darker when hover */
+                    }
+
+                    .large-round-button img {
+                        width: 50px;
+                        /* Adjust image size */
+                        height: 50px;
+                    }
+
+                .answer-btn.selected {
+                    background: #1b84ec;
+                    /* Blue for selected */
+                }
+
+                .answer-btn.correct {
+                    background: green;
+                    /* Green for correct answers */
+                }
+
+                .answer-btn.incorrect {
+                    background: red;
+                    /* Red for incorrect answers */
+                }
+
+                .answer-image {
+                    max-width: 100px;
+                    /* Adjust size as needed */
+                    margin: 5px;
+                    /* Space between images and text */
+                }
+
+                .answer-labels {
+                    position: relative;
+                    z-index: 1000;
+                    /* Ensure it appears above other content */
+                }
+
+                @media (max-width: 1000px) {
+                    #quiz-container {
+                        position: fixed !important;
+                        top: 25% !important;
+                        left: 25% !important;
+                        right: auto !important;
+                        bottom: auto !important;
+                        transform: translate(-50%, -50%) !important;
+                        width: 45% !important;
+                        max-width: 45% !important;
+                        max-height: 60vh !important;
+                        overflow-y: auto !important;
+                        margin: 0 !important;
+                        padding: 15px !important;
+                        background: white !important;
+                        border-radius: 12px !important;
+                        box-shadow: 0 10px 40px rgba(0,0,0,0.2) !important;
+                        z-index: 10000 !important;
+                    }
+
+                    #final-score-container {
+                        position: fixed !important;
+                        top: 50% !important;
+                        left: 50% !important;
+                        transform: translate(-50%, -50%) !important;
+                        width: 85% !important;
+                        max-width: 300px !important;
+                        background: white !important;
+                        border-radius: 12px !important;
+                        z-index: 10000 !important;
+                        text-align: center !important;
+                        padding: 20px !important;
+                    }
+
+                    .answer-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 12px !important;
+                    }
+
+                    .answer-btn {
+                        height: auto !important;
+                        min-height: 80px !important;
+                        padding: 12px !important;
+                    }
+
+                    .answer-btn {
+                        font-size: 16px !important;
+                    }
+
+                    #quiz-container::-webkit-scrollbar {
+                        width: 4px;
+                    }
+
+                    #quiz-container .close-btn,
+                    #quiz-container button {
+                        min-height: 44px !important;
+                    }
+                }
+
+                .hub-exit-link {
+                    position: fixed;
+                    bottom: 20px;
+                    left: 20px;
+                    z-index: 2000;
+                    display: inline-flex;
+                    align-items: center;
+                    min-height: 44px;
+                    padding: 0 18px;
+                    border: 1px solid rgba(255, 255, 255, 0.35);
+                    border-radius: 10px;
+                    background: rgba(8, 24, 43, 0.92);
+                    color: #ffffff;
+                    font: 600 16px/1 "Calibri", sans-serif;
+                    text-decoration: none;
+                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+                }
+
+                .hub-exit-link:hover,
+                .hub-exit-link:focus-visible {
+                    background: #126e82;
+                    outline: 2px solid #65d8e8;
+                    outline-offset: 2px;
+                }
+    </style>
+
+    <script async src="https://unpkg.com/es-module-shims/dist/es-module-shims.js"></script>
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "../lib/three.js-master/build/three.module.js",
+            "three/addons/": "../lib/three.js-master/examples/jsm/",
+            "socket.io-client": "../lib/socket.io-client/dist/socket.io.esm.min.js"
+          }
+        }
+    </script>
+</head>
+
+<body>
+    <a class="hub-exit-link" href="./cantoneseLearningHub.html">Exit to Learning Hub</a>
+    <div id="scene-container"></div>
+    <div id="quiz"></div>
+
+    <script type="module">
+        import { Metaverse } from "./core/metaverse.js";
+        import { MetaQuiz } from "./metaquiz4.js";
+        import { NPC } from "./npc.js";
+        import MetaverseAPI from "./core/MetaverseApi.js";
+
+        // Automatically initialize the Metaverse and load the environment
+        async function initMetaverse() {
+            const metaverse = new Metaverse(
+                "scene-container",
+                {
+                    environmentPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/Restaurant/Restaurantv10.glb",
+                    environmentPosition: { x: 0, y: -0.11, z: -1 }, //foward = smaller z value
+                    characterScale: { x: 1, y: 1, z: 1 },
+                    environmentScale: { x: 1.15, y: 1.15, z: 1.15 },
+                    movingArea: {
+                        minX: -8.6,
+                        maxX: 5.4,
+                        minZ: -4.1,
+                        maxZ: 2.9,
+                        maxY: 3.5,
+                    },
+                    jumpForce: 5.0,
+                },
+                MetaverseAPI
+            );
+            const npc = new NPC();
+
+            // Load the 3D environment model directly when the Metaverse is initialized
+            await metaverse.loadEnv();
+
+            // Initialize the quiz
+            const foodItems = {
+                ChaSiuBaau: {
+                    name: {
+                        en: "Char Siu Bao",
+                        cn: "叉燒包",
+                    },
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/DimSum/ChaSiuBaau.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/ChaSiuBaau.mp3",
+                },
+                // Hagaau: {
+                //   name: {
+                //     en: "Har Gow",
+                //     cn: "蝦餃",
+                //   },
+                //   modelPath:
+                //     "src/assets/Cantonese_Learning_Assets/3Dmodel/DimSum/Hagaau.glb",
+                //   audio: "src/assets/Cantonese_Learning_Assets/audio/Hagaau.mp3",
+                // },
+                CeonFun: {
+                    name: {
+                        en: "Ceon Fun",
+                        cn: "腸粉",
+                    },
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/DimSum/CeonFun.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/CeonFun.mp3",
+                },
+                SiuMai: {
+                    name: {
+                        en: "Siu Mai",
+                        cn: "燒賣",
+                    },
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/DimSum/SiuMai.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                },
+                RaddishCake: {
+                    name: {
+                        en: "Radish Cake",
+                        cn: "蘿蔔糕",
+                    },
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/DimSum/RaddishCake.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/RaddishCake.mp3",
+                },
+                // Add more food items as needed
+            };
+
+            // Options for number of people
+            const peopleOptions = {
+                兩位唔該: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/twoPeople.mp3",
+                },
+                三位唔該: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/threePeople.mp3",
+                },
+                四位唔該: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/fourPeople.mp3",
+                },
+            };
+
+            // Options for tea
+            const teaOptions = {
+                香片: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/jasmineTea.mp3",
+                },
+                鐵觀音: {
+                    audio:
+                        "src/assets/Cantonese_Learning_Assets/audio/ironBuddhaTea.mp3",
+                },
+                普洱: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/puErTea2.mp3",
+                },
+                壽眉: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/sowMeeTea2.mp3",
+                },
+            };
+
+            // Function to get random answers and determine correct answer position
+            function getRandomizedAnswers(correctKey, options) {
+                const answers = Object.keys(options).filter(
+                    (key) => key !== correctKey
+                );
+                answers.push(correctKey);
+                const shuffledAnswers = answers.sort(() => Math.random() - 0.5);
+                const correctAnswerIndex = shuffledAnswers.indexOf(correctKey);
+                return { shuffledAnswers, correctAnswerIndex };
+            }
+
+            // Randomly select a correct answer
+            // Randomly select a correct answer for food items
+            const correctFoodKey =
+                Object.keys(foodItems)[
+                Math.floor(Math.random() * Object.keys(foodItems).length)
+                ];
+            const {
+                shuffledAnswers: foodAnswers,
+                correctAnswerIndex: foodCorrectIndex,
+            } = getRandomizedAnswers(correctFoodKey, foodItems);
+
+            // Randomly select a correct answer for number of people
+            const correctPeopleKey =
+                Object.keys(peopleOptions)[
+                Math.floor(Math.random() * Object.keys(peopleOptions).length)
+                ];
+            const {
+                shuffledAnswers: peopleAnswers,
+                correctAnswerIndex: peopleCorrectIndex,
+            } = getRandomizedAnswers(correctPeopleKey, peopleOptions);
+
+            // Randomly select a correct answer for tea
+            const correctTeaKey =
+                Object.keys(teaOptions)[
+                Math.floor(Math.random() * Object.keys(teaOptions).length)
+                ];
+            const {
+                shuffledAnswers: teaAnswers,
+                correctAnswerIndex: teaCorrectIndex,
+            } = getRandomizedAnswers(correctTeaKey, teaOptions);
+
+            // Options for food
+            const foodOptions_mc = {
+                蝦餃: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/hagaau.mp3",
+                },
+                燒賣: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                },
+                棉花雞: {
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/MinFaaGai.mp3",
+                },
+            };
+
+            // Randomly select a correct answer for food ordering
+            const correctFoodKey_mc =
+                Object.keys(foodOptions_mc)[
+                Math.floor(Math.random() * Object.keys(foodOptions_mc).length)
+                ];
+            const {
+                shuffledAnswers: foodAnswers_mc,
+                correctAnswerIndex: foodCorrectIndex_mc,
+            } = getRandomizedAnswers(correctFoodKey_mc, foodOptions_mc);
+
+            // Options for dish names with Chinese names and pronouns
+            const dishOptions = {
+                春卷: { pronoun: "一碟" },
+                腸粉: { pronoun: "一碟" },
+                叉燒包: { pronoun: "一籠" },
+                鐵觀音: { pronoun: "一杯" },
+                魚翅: { pronoun: "一碗" },
+                粽子: { pronoun: "一個" },
+                香片: { pronoun: "一杯" },
+                蝦餃: { pronoun: "一籠" },
+            };
+
+            // Randomly select a correct dish from the options
+            const dishKeys = Object.keys(dishOptions);
+            const usedPronouns = new Set();
+            const selectedDishes = [];
+
+            // Select 4 unique dishes with different pronouns
+            while (selectedDishes.length < 4) {
+                const randomDishKey =
+                    dishKeys[Math.floor(Math.random() * dishKeys.length)];
+                const pronoun = dishOptions[randomDishKey].pronoun;
+
+                if (!usedPronouns.has(pronoun)) {
+                    usedPronouns.add(pronoun);
+                    selectedDishes.push(randomDishKey);
+                }
+            }
+
+            // Randomly choose one of the selected dishes as the correct answer
+            const correctDishKey =
+                selectedDishes[Math.floor(Math.random() * selectedDishes.length)];
+            const correctAnswerIndexDish = selectedDishes.indexOf(correctDishKey);
+
+            // Randomize the order of selected dishes for the multiple-choice question
+            const { shuffledAnswers: dishAnswers } = getRandomizedAnswers(
+                correctDishKey,
+                selectedDishes
+            );
+            // Payment method
+            const paymentOptions = {
+                Cash: {},
+                Octopus: {},
+                "Credit card": {},
+            };
+
+            // Determine the correct answer based on the position of "Cash"
+            const correctPaymentKey = "Cash"; // Only option available for now
+            const paymentAnswers = Object.keys(paymentOptions); // Get keys from paymentOptions
+
+            // Find the index of the "Cash" option
+            const correctAnswerIndexCash =
+                paymentAnswers.indexOf(correctPaymentKey);
+
+            // Options for money amounts as objects
+            const moneyOptions = [
+                {
+                    amount: 115,
+                    cantonese: "一百一十五",
+                    english: "One hundred fifteen",
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/money/115.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/115cash.mp3", // 總數係一百一十五蚊。
+                },
+                {
+                    amount: 52,
+                    cantonese: "五十二",
+                    english: "Fifty-two",
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/money/52.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/52cash.mp3", //總數係五十二蚊。
+                },
+                {
+                    amount: 571,
+                    cantonese: "五百七十一",
+                    english: "Five hundred seventy-one",
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/money/571.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/571cash.mp3", //總數係五百七十一蚊。
+                },
+                {
+                    amount: 551,
+                    cantonese: "五百五十一",
+                    english: "Five hundred fifty-one",
+                    modelPath:
+                        "src/assets/Cantonese_Learning_Assets/3Dmodel/money/551.glb",
+                    audio: "src/assets/Cantonese_Learning_Assets/audio/551cash.mp3", //總數係五百五十一蚊。
+                },
+            ];
+
+            // Randomly select a correct answer for the amount of money
+            const correctMoneyOption =
+                moneyOptions[Math.floor(Math.random() * moneyOptions.length)];
+
+            //Quiz layout
+            const cantoneseFoodQuiz = new MetaQuiz(metaverse, npc, metaverse.user, {
+                questions: [
+                    {
+                        type: "Instruction",
+                        question: "Instructions",
+                        audio:
+                            "src/assets/Cantonese_Learning_Assets/audio/NaaiWongBaau.mp3",
+                    },
+                    {
+                        type: "reading",
+                        question:
+                            "Tell the receptionist the number of people \n (click the microphone icon and record your voice saying the following words. Click Stop Recording and then Retry Recording if you want to record again)",
+                        correct: correctPeopleKey,
+                        audio: peopleOptions[correctPeopleKey].audio,
+                        replacement: {
+                            type: "multiple-choice",
+                            question: "Choose the correct number of people",
+                            answers: peopleAnswers.reduce((acc, key, index) => {
+                                acc[String.fromCharCode(65 + index)] = {
+                                    text: key,
+                                    audio: peopleOptions[key].audio,
+                                };
+                                return acc;
+                            }, {}),
+                            correct: String.fromCharCode(65 + peopleCorrectIndex),
+                            audio: peopleOptions[correctPeopleKey].audio,
+                        },
+                    },
+                    {
+                        type: "reading",
+                        question: "Order the drink",
+                        correct: correctTeaKey,
+                        audio: teaOptions[correctTeaKey].audio,
+                        replacement: {
+                            type: "multiple-choice",
+                            question: "Listen to the audio and order the drink",
+                            answers: teaAnswers.reduce((acc, key, index) => {
+                                acc[String.fromCharCode(65 + index)] = {
+                                    text: key,
+                                    audio: teaOptions[key].audio,
+                                };
+                                return acc;
+                            }, {}),
+                            correct: String.fromCharCode(65 + teaCorrectIndex),
+                            audio: teaOptions[correctTeaKey].audio,
+                        },
+                    },
+                    {
+                        type: "3d-choice",
+                        question: "Which food represents the word:",
+                        questionWord: foodItems[correctFoodKey].name.cn,
+                        answers: foodAnswers.reduce((acc, key, index) => {
+                            acc[String.fromCharCode(65 + index)] = {
+                                modelPath: foodItems[key].modelPath,
+                                audio: foodItems[key].audio,
+                            };
+                            return acc;
+                        }, {}),
+                        correct: String.fromCharCode(65 + foodCorrectIndex),
+                        audio: foodItems[correctFoodKey].audio,
+                        modelPositions: [
+                            { x: -0.58, y: 1.23, z: -2.2 },
+                            { x: -0.33, y: 1.23, z: -2 },
+                            { x: -0.08, y: 1.23, z: -2 },
+                            { x: 0.17, y: 1.23, z: -2.2 },
+                        ],
+                        modelScale: { x: 0.1, y: 0.1, z: 0.1 },
+                    },
+                    {
+                        type: "reading",
+                        question: "Order the food",
+                        correct: correctFoodKey_mc,
+                        audio: foodOptions_mc[correctFoodKey_mc].audio,
+                        replacement: {
+                            type: "multiple-choice",
+                            question: "Listen to the audio and order the food",
+                            answers: foodAnswers_mc.reduce((acc, key, index) => {
+                                acc[String.fromCharCode(65 + index)] = {
+                                    text: key,
+                                    audio: foodOptions_mc[key].audio,
+                                };
+                                return acc;
+                            }, {}),
+                            correct: String.fromCharCode(65 + foodCorrectIndex_mc),
+                            audio: foodOptions_mc[correctFoodKey_mc].audio,
+                        },
+                    },
+                    {
+                        type: "multiple-choice",
+                        question:
+                            "Match the following pronoun with the correct dish or drink name:",
+                        questionWord: dishOptions[correctDishKey].pronoun, // Randomized pronoun
+                        answers: selectedDishes.reduce((acc, key, index) => {
+                            acc[String.fromCharCode(65 + index)] = { text: key };
+                            return acc;
+                        }, {}),
+                        correct: String.fromCharCode(65 + correctAnswerIndexDish), // Set correct answer dynamically
+                    },
+
+                    /*
+                    {
+                      type: "multiple-choice",
+                      //question: "Choose the answer that corresponds to this word:",
+                      question:
+                        "Match the following pronoun with the correct dish name:",
+                      questionWord: "一杯",
+                      answers: {
+                        A: { text: "魚翅", image: null },
+                        B: { text: "粽子", image: null },
+                        C: { text: "香片", image: null },
+                        D: { text: "蝦餃", image: null },
+                      },
+                      correct: "C",
+                      // audio:
+                      //   "src/assets/Cantonese_Learning_Assets/audio/NaaiWongBaau.mp3",
+                    },
+                    */
+                    //Other options to add in the random qs, but note that we can not have both 叉燒包 and 奶皇包 as an option
+                    // "src/assets/Cantonese_Learning_Assets/audio/NaaiWongBaau.mp3"
+                    //note that for this question, Please include pronoun of food in the food object propertity, but not included in the object list for 3d objects since these may not have 3d model path, and cannot be used in 3d questions
+                    // { text: "奶皇包 (naai5 wong4 baau1)", image: null },
+                    // { text: "棉花雞 (min4 faa1 gai1)", image: null },
+                    // C: { text: "牛河", image: null },
+                    // D: { text: "普洱", image: null },
+                    // B: { text: "炒飯", image: null },
+                    // audio:
+                    //   "src/assets/Cantonese_Learning_Assets/audio/NaaiWongBaau.mp3",
+                    /*
+                      alternatives: [
+                          type: "multiple-choice",
+                          //question: "Choose the answer that corresponds to this word:",
+                          question:
+                            "Match the following pronoun with the correct dish name:",
+                          questionWord: "一籠",
+                          answers: {
+                            A: { text: "奶皇包", image: null },
+                            C: { text: "牛河", image: null },
+                            D: { text: "普洱", image: null },
+                            B: { text: "炒飯", image: null },
+                          },
+                          correct: "A",
+                      ]
+                      */
+                    // {
+                    //   type: "multiple-choice",
+                    //   //question: "Choose the answer that corresponds to this word:",
+                    //   question:
+                    //     "Match the following pronoun with the correct dish name:",
+                    //   questionWord: "一籠",
+                    //   answers: {
+                    //     A: { text: "春卷", image: null },
+                    //     B: { text: "腸粉", image: null },
+                    //     C: { text: "叉燒包", image: null },
+                    //     D: { text: "鐵觀音", image: null },
+                    //   },
+                    //   correct: "C",
+                    // },
+
+                    // {
+                    //   type: "multiple-choice",
+                    //   question:
+                    //     "First listen to the cashier and then choose the accepted payment mode",
+                    //   answers: {
+                    //     A: { text: "Cash", image: null },
+                    //     B: { text: "Octopus", image: null },
+                    //     C: { text: "Credit card", image: null },
+                    //   },
+                    //   correct: "A",
+                    // },
+                    {
+                        type: "multiple-choice",
+                        question:
+                            "First listen to the cashier and then choose the accepted payment mode",
+                        answers: paymentAnswers.reduce((acc, key, index) => {
+                            acc[String.fromCharCode(65 + index)] = { text: key };
+                            return acc;
+                        }, {}),
+                        correct: String.fromCharCode(65 + correctAnswerIndexCash), // Set correct answer dynamically
+                    },
+                    {
+                        type: "3d-choice",
+                        question: "Choose the correct amount of money",
+                        questionWord: `總數係${correctMoneyOption.cantonese}蚊。`,
+                        answers: moneyOptions.reduce((acc, option, index) => {
+                            acc[String.fromCharCode(65 + index)] = {
+                                modelPath: option.modelPath,
+                                amount: option.amount,
+                                audio: option.audio, // Add audio property
+                            };
+                            return acc;
+                        }, {}),
+                        correct: String.fromCharCode(
+                            65 + moneyOptions.indexOf(correctMoneyOption)
+                        ),
+                        audio: correctMoneyOption.audio, // Audio for the correct amount
+                        modelPositions: [
+                            { x: -6.67, y: 1.45, z: 0.9 },
+                            { x: -6.67, y: 1.45, z: 0.5 },
+                            { x: -6.67, y: 1.45, z: 0 },
+                            { x: -6.67, y: 1.45, z: -0.5 },
+                        ],
+                        modelScale: { x: 0.2, y: 0.2, z: 0.2 },
+                    },
+                    // {
+                    //   type: "3d-choice",
+                    //   question: "Choose the correct amount of money",
+                    //   questionWord: "",
+                    //   answers: {
+                    //     A: {
+                    //       modelPath:
+                    //         "src/assets/Cantonese_Learning_Assets/3Dmodel/money/115.glb",
+                    //     },
+                    //     B: {
+                    //       modelPath:
+                    //         "src/assets/Cantonese_Learning_Assets/3Dmodel/money/52.glb",
+                    //     },
+                    //     C: {
+                    //       modelPath:
+                    //         "src/assets/Cantonese_Learning_Assets/3Dmodel/money/571.glb",
+                    //     },
+                    //     D: {
+                    //       modelPath:
+                    //         "src/assets/Cantonese_Learning_Assets/3Dmodel/money/551.glb",
+                    //     },
+                    //   },
+                    //   correct: "C",
+                    //   audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                    //   modelPositions: [
+                    //     { x: -6.67, y: 1.45, z: 0.9 },
+                    //     { x: -6.67, y: 1.45, z: 0.5 },
+                    //     { x: -6.67, y: 1.45, z: 0 },
+                    //     { x: -6.67, y: 1.45, z: -0.5 },
+                    //   ],
+                    //   modelScale: { x: 0.2, y: 0.2, z: 0.2 },
+                    // },
+                ],
+                correctMessage: "Great job!",
+                incorrectMessage: "Not quite right!",
+                scoreFormat: (score, total) =>
+                    `Current Score: ${score} out of ${total}`,
+
+                onComplete: async () => {
+                    await MetaverseAPI.progress.save(
+                        "QuizCompleted",
+                        {
+                            score: cantoneseFoodQuiz.score,
+                        },
+                        "cantoneseLearning"
+                    );
+                    console.log("Quiz completed!");
+                    window.location.href = "./cantoneseLearningHub.html";
+                },
+            });
+
+            const cashierPos = { x: -0.2, y: 0, z: -2.5 }; // Adjust position as needed
+            const cashier = metaverse.addInteractiveObject(
+                "cashier-model", // Unique ID for the table model
+                "src/assets/Cantonese_Learning_Assets/3Dmodel/InteriorDecoration/counter1.glb", // Path to the table model
+                cashierPos,
+                { x: 1.1, y: 1.1, z: 1.1 } // Scale of the model
+            );
+            cashier.setOnInterceptionHandler("block");
+
+            const plantPosition = { x: 0.3, y: 0, z: -1.1 }; // Adjust position as needed
+            const plantModel = metaverse.addInteractiveObject(
+                "plant-model", // Unique ID for the table model
+                "src/assets/Cantonese_Learning_Assets/3Dmodel/InteriorDecoration/Plant.glb", // Path to the table model
+                plantPosition,
+                { x: 1.1, y: 1.1, z: 1.1 }, // Scale of the model
+                { x: 0, y: 0, z: 0 }
+            );
+
+            plantModel.setOnInterceptionHandler("block");
+
+            const Waiter0pos = { x: -8, y: 0, z: -0.34 }; // Adjust position as needed
+
+            const rotation = { x: 0, y: Math.PI / 2, z: 0 };
+            const Waiter0 = metaverse.addInteractiveObject(
+                "waiter0-model", // Unique ID for the table model
+                "src/assets/Cantonese_Learning_Assets/3Dmodel/npc/waiter.glb", // Path to the table model
+                Waiter0pos,
+                { x: 1, y: 1, z: 1 }, // Scale of the model
+                rotation
+            );
+            Waiter0.setOnInterceptionHandler("block");
+
+            const T1pos = { x: -2.5, y: 0, z: -1.6 }; // Adjust position as needed
+            const rotation1 = { x: 0, y: Math.PI / 2, z: 0 };
+            metaverse.addWalkableSurface(
+                "table1-model", // Unique ID for the table model
+                "src/assets/Cantonese_Learning_Assets/3Dmodel/npc/Table1r.glb", // Path to the table model
+                T1pos,
+                { x: 1.1, y: 1.1, z: 1.1 }, // Scale of the model
+                rotation1
+            );
+
+            const T2pos = { x: -1, y: 0, z: -1 }; // Adjust position as needed
+            const rotation2 = { x: 0, y: 0, z: 0 };
+            metaverse.addWalkableSurface(
+                "table2-model", // Unique ID for the table model
+                "src/assets/Cantonese_Learning_Assets/3Dmodel/npc/Table2r.glb", // Path to the table model
+                T2pos,
+                { x: 1.1, y: 1.1, z: 1.1 }, // Scale of the model
+                rotation2
+            );
+
+        }
+
+        MetaverseAPI.initializeApp(initMetaverse, "cantoneseLearning");
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1280 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subway Scene</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Calibri", serif;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: #1a1a1a;
+        color: rgb(0, 0, 0);
+      }
+      #scene-container {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      #task-box {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgb(255, 255, 255);
+        border-radius: 6px;
+        padding: 10px;
+        width: 250px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.041);
+      }
+      #quiz-container {
+        position: absolute;
+        top: 20px;
+        left: 20%;
+        transform: translateX(-50%);
+        background: rgb(255, 255, 255);
+        padding: 20px;
+        border-radius: 10px; /*Rounded corners*/
+        text-align: center;
+        z-index: 1000;
+        max-width: 30%;
+        display: none;
+        min-height: 150px;
+        border: none;
+        overflow: hidden;
+      }
+      #final-score-container {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgb(255, 255, 255);
+        padding: 20px;
+        border-radius: 10px; /*Rounded corners*/
+        text-align: center;
+        z-index: 1000;
+        max-width: 90%;
+        display: none;
+        min-height: 100px;
+        border: none;
+        overflow: hidden;
+      }
+      #quiz button {
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #1b89f7;
+        border: none;
+        color: white;
+        cursor: pointer;
+        border-radius: 5px;
+        width: 100%;
+        justify-content: right; /* Center icon horizontally */
+      }
+
+      #quiz button:hover {
+        background-color: #3995f1;
+      }
+      .no-hover-effect {
+        pointer-events: none;
+      }
+
+      .answer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .answer-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.856);
+        border-radius: 5px;
+        cursor: pointer;
+        height: 120px;
+        overflow: auto;
+        color: black; /* Set text color to black */
+        border: 1px solid rgba(0, 0, 0, 0.527); /* Border for better visibility */
+        transition: background-color 0.3s; /* Smooth transition on hover */
+      }
+
+      .answer-container {
+        position: relative; /* Make the container relative for absolute positioning */
+      }
+
+      .submit-answer-btn {
+        position: absolute; /* Position the button absolutely */
+        bottom: 10px; /* Adjust as needed for spacing from the bottom */
+        right: 10px; /* Adjust as needed for spacing from the right */
+        padding: 10px 20px; /* Add padding for better appearance */
+      }
+      .answer-btn.selected {
+        background: #1b84ec;
+      }
+      #submit-answer-btn:hover {
+        background-color: #0056b3; /* Darker shade on hover */
+      }
+      .next-question-btn {
+        position: absolute; /* Position the button absolutely */
+        bottom: 10px; /* Adjust as needed for spacing from the bottom */
+        right: 10px; /* Adjust as needed for spacing from the right */
+        padding: 10px 20px; /* Add padding for better appearance */
+      }
+      .next-question-btn.selected {
+        background: #1b84ec;
+      }
+      #next-question-btn:hover {
+        background-color: #0056b3; /* Darker shade on hover */
+      }
+
+      #result,
+      #final-score {
+        /*the rectangle is from them*/
+        margin-top: 10px;
+        font-size: 18px;
+        padding: 5px;
+        width: 100%;
+        max-width: 600px;
+        margin: 20px auto;
+        min-height: 30px;
+      }
+
+      .recording-btn {
+        padding: 10px 20px;
+        margin: 5px;
+        border-radius: 5px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+
+      .recording-btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+      }
+
+      #recording-status {
+        margin: 10px 0;
+        font-weight: bold;
+      }
+
+      /* Write the words to be read here */
+      /* .reading-answer-container {
+        margin: 20px 0;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      } */
+
+      .comparison-container {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background: rgba(204, 12, 12, 0.1);
+      }
+      .answer-btn img {
+        max-width: 100%; /* Ensure images don't overflow */
+        max-height: 100%; /* Maintain aspect ratio */
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Keep the image within bounds */
+        display: block;
+      }
+
+      /* For play audio question Q2 styling of buttons */
+      .buttons-container {
+        display: flex;
+        flex-direction: column; /* Stack items vertically */
+        align-items: flex-start; /* Align items to the left */
+      }
+
+      .play-audio-btn {
+        background: transparent; /* No background */
+        border: none; /* Remove border */
+        cursor: pointer; /* Pointer cursor on hover */
+        padding: 0; /* Remove padding */
+      }
+
+      .audio-icon {
+        width: 50px; /* Size of the icon */
+        height: 50px; /* Size of the icon */
+        border-radius: 50%; /* Make it round */
+        background-color: #f0f0f0; /* Optional: background color for visibility */
+        padding: 10px; /* Padding around the image */
+      }
+      .instruction-text {
+        margin-top: 10px; /* Space above instruction text */
+        font-size: 16px; /* Adjust font size as needed */
+      }
+      .user-text {
+        margin-top: 5px; /* Space above user text */
+        font-size: 18px; /* Adjust font size as needed */
+      }
+
+      .round-button-container {
+        display: flex;
+        align-items: center;
+        margin-top: 20px; /* Adjust margin as needed */
+      }
+
+      .round-button {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      .round-button:hover {
+        background-color: #0056b3;
+      }
+
+      .round-button img {
+        width: 25px;
+        height: 25px;
+        object-fit: contain; /* Ensure image maintains aspect ratio */
+      }
+
+      .round-button-text {
+        margin-left: 10px;
+        font-size: 22px;
+        color: rgb(0, 0, 0); /* Adjust text color */
+      }
+
+      .large-round-button-container {
+        display: flex;
+        align-items: center;
+        justify-content: center; /* Center the button */
+        margin-top: 10px; /* Optional: space above the button */
+        width: 100%; /* Allow it to take full width for center alignment */
+        margin-bottom: 30px; /* Adjust margin as needed */
+      }
+
+      .large-round-button {
+        width: 100px; /* Increase width */
+        height: 100px; /* Increase height */
+        border-radius: 50%;
+        border: none;
+        background-color: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      .large-round-button:hover {
+        background-color: #0056b3; /*darker when hover */
+      }
+
+      .large-round-button img {
+        width: 50px; /* Adjust image size */
+        height: 50px;
+      }
+
+      .answer-btn.selected {
+        background: #1b84ec; /* Blue for selected */
+      }
+
+      .answer-btn.correct {
+        background: green; /* Green for correct answers */
+      }
+
+      .answer-btn.incorrect {
+        background: red; /* Red for incorrect answers */
+      }
+      .answer-image {
+        max-width: 100px; /* Adjust size as needed */
+        margin: 5px; /* Space between images and text */
+      }
+
+      .answer-labels {
+        position: relative;
+        z-index: 1000; /* Ensure it appears above other content */
+      }
+
+      .hub-exit-link {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        z-index: 2000;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 10px;
+        background: rgba(8, 24, 43, 0.92);
+        color: #ffffff;
+        font: 600 16px/1 "Calibri", sans-serif;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      }
+
+      .hub-exit-link:hover,
+      .hub-exit-link:focus-visible {
+        background: #126e82;
+        outline: 2px solid #65d8e8;
+        outline-offset: 2px;
+      }
+    </style>
+    <script
+      async
+      src="https://unpkg.com/es-module-shims/dist/es-module-shims.js"
+    ></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../lib/three.js-master/build/three.module.js",
+          "three/addons/": "../lib/three.js-master/examples/jsm/",
+          "socket.io-client": "../lib/socket.io-client/dist/socket.io.esm.min.js"
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <a class="hub-exit-link" href="./cantoneseLearningHub.html">Exit to Learning Hub</a>
+    <div id="scene-container"></div>
+    <div id="quiz"></div>
+
+    <script type="module">
+      import { Metaverse } from "./core/metaverse.js";
+      import { MetaQuiz } from "./metaquiz4.js";
+      import { NPC } from "./npc.js";
+      import { SubwayQuiz } from "./SubwayQuiz.js";
+      import MetaverseAPI from "./core/MetaverseApi.js";
+
+      async function initMetaverse() {
+        const metaverse = new Metaverse(
+          "scene-container",
+          {
+            environmentPath:
+              "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/StationV7.glb",
+            environmentPosition: { x: -3, y: -0.11, z: 2 },
+            characterScale: { x: 1, y: 1, z: 1 },
+            environmentScale: { x: 0.26, y: 0.26, z: 0.26 },
+            movingArea: { minX: -100, maxX: 120, minZ: -100, maxZ: 120 },
+          },
+          MetaverseAPI
+        );
+        const npc = new NPC();
+        await metaverse.loadEnv();
+
+        function getRandomCorrectAnswer() {
+          const options = ["A", "B", "C"];
+          const randomIndex = Math.floor(Math.random() * options.length);
+          return options[randomIndex];
+        }
+        function getRandomMCAnswer() {
+          const options = [
+            "Snacks",
+            "A bottle of water",
+            "Sunscreen",
+            "A raincoat",
+          ];
+          const randomIndex = Math.floor(Math.random() * options.length);
+          return options[randomIndex];
+        }
+        function getRandomStationName() {
+          const stations = ["Jordan", "Ho Man Tin", "Lok Fu"];
+          const randomIndex = Math.floor(Math.random() * stations.length);
+          return stations[randomIndex];
+        }
+        function getRandomStationName2() {
+          const stations = [
+            "Sai Ying Pun",
+            "Tin Hau",
+            "Tseung Kwan O",
+            "Lam Tin",
+          ];
+          const randomIndex = Math.floor(Math.random() * stations.length);
+          return stations[randomIndex];
+        }
+
+        // Initialize the quiz
+        const cantoneseFoodQuiz = new SubwayQuiz(
+          metaverse,
+          npc,
+          metaverse.user,
+          {
+            questions: [
+              {
+                type: "Instruction",
+                question: "Instructions",
+                //   audio:
+                //     "src/assets/Cantonese_Learning_Assets/audio/NaaiWongBaau.mp3",
+              },
+              {
+                type: "3d-choice",
+                question: "Buy your train ticket at the ticket machine",
+                ///question: "Click on the dish whose name is shown as follows:",
+                questionWord: "CausewayBay",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+                  },
+                },
+                correct: "A",
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [
+                  //{ x: -2.65, y: 1, z: 3.45 }, //Tseun Wan West
+                  //{ x: -2.65, y: 0.834, z: 3.4 }, //Disneyland Resort
+                  //{ x: -2.65, y: 0.823, z: 2.81 }, //Yau Tong
+                  { x: -2.6, y: 0.725, z: 3.064 }, //Causeway Bay
+                ],
+                modelScale: { x: 0.009, y: 0.01, z: 0.017 },
+              },
+              {
+                type: "3d-choice",
+                question:
+                  "Listen to the audio and choose the corresponding station name",
+                ///question: "Click on the dish whose name is shown as follows:",
+                questionWord: "CausewayBay",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+                  },
+                },
+                correct: "A",
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [
+                  //{ x: -2.65, y: 1, z: 3.45 }, //Tseun Wan West
+                  //{ x: -2.65, y: 0.834, z: 3.4 }, //Disneyland Resort
+                  //{ x: -2.65, y: 0.823, z: 2.81 }, //Yau Tong
+                  //////{ x: -2.6, y: 0.725, z: 3.065 }, //Causeway Bay
+                  { x: -2.6, y: 0.725, z: 3.064 }, //Causeway Bay
+                ],
+                modelScale: { x: 0.009, y: 0.01, z: 0.017 },
+              },
+              {
+                type: "3d-choice",
+                question:
+                  "Listen to the audio and choose the corresponding station name",
+                ///question: "Click on the dish whose name is shown as follows:",
+                questionWord: "YauTong",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+                  },
+                },
+                correct: "A",
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [
+                  // { x: -2.65, y: 1, z: 3.45 }, //Tseun Wan West
+                  // { x: -2.65, y: 0.834, z: 3.4 }, //Disneyland Resort
+                  { x: -2.65, y: 0.823, z: 2.81 }, //Yau Tong
+                  //{ x: -2.6, y: 0.725, z: 3.065 }, //Causeway Bay
+                ],
+                modelScale: { x: 0.009, y: 0.02, z: 0.017 },
+              },
+              {
+                type: "3d-choice",
+                question:
+                  "Listen to the audio and choose the corresponding station name",
+                ///question: "Click on the dish whose name is shown as follows:",
+                questionWord: "DisneylandResort",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+                    //"src/assets/Cantonese_Learning_Assets/3Dmodel/normalCube.glb",
+                  },
+                },
+                correct: "A",
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [
+                  //{ x: -2.65, y: 1, z: 3.45 }, //Tseun Wan West
+                  { x: -2.65, y: 0.834, z: 3.4 }, //Disneyland Resort
+                  // { x: -2.65, y: 0.823, z: 2.81 }, //Yau Tong
+                  // { x: -2.6, y: 0.725, z: 3.065 }, //Causeway Bay
+                ],
+                modelScale: { x: 0.009, y: 0.01, z: 0.017 },
+                // alternatives: [
+                //   {
+                //     type: "3d-choice",
+                //     question:
+                //       "Listen to the audio and choose the corresponding station name",
+                //     ///question: "Click on the dish whose name is shown as follows:",
+                //     questionWord: "DisneylandResort",
+                //     answers: {
+                //       A: {
+                //         modelPath:
+                //           //"src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+                //           "src/assets/Cantonese_Learning_Assets/3Dmodel/normalCube.glb",
+                //       },
+                //     },
+                //     correct: "A",
+                //     audio:
+                //       "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                //     modelPositions: [
+                //       { x: -2.65, y: 1, z: 3.45 }, //Tseun Wan West
+                //       //{ x: -2.65, y: 0.834, z: 3.4 }, //Disneyland Resort
+                //       // { x: -2.65, y: 0.823, z: 2.81 }, //Yau Tong
+                //       // { x: -2.6, y: 0.725, z: 3.065 }, //Causeway Bay
+                //     ],
+                //     modelScale: { x: 0.009, y: 0.01, z: 0.017 },
+                //   },
+                // ],
+              },
+              {
+                type: "multiple-choice",
+                question: "Ask where you could buy snacks",
+                questionWord: "",
+                answers: {
+                  A: { text: "我可以喺邊度買零食？", image: null },
+                  B: { text: "我可以喺邊度買一樽水?", image: null },
+                  C: {
+                    text: "我可以喺邊度買防曬?",
+                    image: null,
+                  },
+                  D: {
+                    text: "我可以喺邊度買雨傘?",
+                    image: null,
+                  },
+                },
+                correct: "A",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "Ask where you could buy a bottle of water",
+                    questionWord: "",
+                    answers: {
+                      A: { text: "我可以喺邊度買零食？", image: null },
+                      B: { text: "我可以喺邊度買一樽水?", image: null },
+                      C: {
+                        text: "我可以喺邊度買防曬?",
+                        image: null,
+                      },
+                      D: {
+                        text: "我可以喺邊度買雨傘?",
+                        image: null,
+                      },
+                    },
+                    correct: "B",
+                  },
+                ],
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "Ask where you could buy sunscreen",
+                    questionWord: "",
+                    answers: {
+                      A: { text: "我可以喺邊度買零食？", image: null },
+                      B: { text: "我可以喺邊度買一樽水?", image: null },
+                      C: {
+                        text: "我可以喺邊度買防曬?",
+                        image: null,
+                      },
+                      D: {
+                        text: "我可以喺邊度買雨傘?",
+                        image: null,
+                      },
+                    },
+                    correct: "C",
+                  },
+                ],
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "Ask where you could buy an umbrella",
+                    questionWord: "",
+                    answers: {
+                      A: { text: "我可以喺邊度買零食？", image: null },
+                      B: { text: "我可以喺邊度買一樽水?", image: null },
+                      C: {
+                        text: "我可以喺邊度買防曬?",
+                        image: null,
+                      },
+                      D: {
+                        text: "我可以喺邊度買雨傘?",
+                        image: null,
+                      },
+                    },
+                    correct: "D",
+                  },
+                ],
+              },
+              {
+                type: "3d-choice",
+                question:
+                  "Listen to the instructions and select the correct store",
+                questionWord: " ",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Mtr_Cantonese_Learning/3D_model/AskForDirections/SelectStoreSign.glb",
+                  },
+                  B: {
+                    modelPath:
+                      "src/assets/Mtr_Cantonese_Learning/3D_model/AskForDirections/SelectStoreSign.glb",
+                  },
+                  C: {
+                    modelPath:
+                      "src/assets/Mtr_Cantonese_Learning/3D_model/AskForDirections/SelectStoreSign.glb",
+                  },
+                },
+                correct: getRandomCorrectAnswer(),
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [
+                  { x: 7, y: 1.5, z: -15.25 },
+                  { x: 7, y: 1.5, z: -2.25 },
+                  { x: 7, y: 1.5, z: 3.4 },
+                ],
+                modelScale: { x: 2.5, y: 2.5, z: 2.5 },
+              },
+              {
+                type: "multiple-choice",
+                question: "Choose a question to ask the subway staff",
+                questionWord: "",
+                answers: {
+                  A: {
+                    text: "What should I do if I left something on the subway?",
+                    image: null,
+                  },
+                  B: {
+                    text: "Where can I top up my Octopus card?",
+                    image: null,
+                  },
+                  C: {
+                    text: "Is there a time limit for staying in the subway station?",
+                    image: null,
+                  },
+                },
+                correct: "B",
+              },
+              {
+                type: "multiple-choice",
+                question: "Choose another question to ask the subway staff",
+                questionWord: "",
+                answers: {
+                  A: {
+                    text: "What should I do if someone is feeling unwell?",
+                    image: null,
+                  },
+                  B: {
+                    text: "Can I bring my bicycle on the subway?",
+                    image: null,
+                  },
+                  C: {
+                    text: "Is there a fee for exiting the same station in the subway?",
+                    image: null,
+                  },
+                },
+                correct: "A",
+              },
+              {
+                type: "3d-choice",
+                question: "Learn about subway etiquette in Hong Kong",
+                questionWord: " ",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Mtr_Cantonese_Learning/3D_model/AskForDirections/SelectStoreSign.glb",
+                  },
+                },
+                correct: getRandomCorrectAnswer(),
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [{ x: 7, y: 1.5, z: -15.25 }],
+                modelScale: { x: 2.5, y: 2.5, z: 2.5 },
+              },
+              {
+                type: "3d-choice",
+                question: "Etiquette quiz:",
+                questionWord:
+                  "Choose an appropriate action based on the situation.",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Mtr_Cantonese_Learning/3D_model/AskForDirections/SelectStoreSign.glb",
+                  },
+                },
+                correct: getRandomCorrectAnswer(),
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [{ x: 7, y: 1.5, z: -15.25 }],
+                modelScale: { x: 2.5, y: 2.5, z: 2.5 },
+              },
+              {
+                type: "multiple-choice",
+                question:
+                  "You need to get on the train but a lot of people are getting off.",
+                questionWord: "setCamera",
+                answers: {
+                  A: {
+                    text: "Wait until everyone exits the train.",
+                    image: null,
+                  },
+                  B: { text: "Stand in front of the train door.", image: null },
+                  C: { text: "Try to push through the crowd.", image: null },
+                },
+                correct: "A",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question:
+                      "Where should you stay when the train is crowded.",
+                    questionWord: "setCamera",
+                    answers: {
+                      A: { text: "Stand near the door.", image: null },
+                      B: {
+                        text: "Move to the center of the train.",
+                        image: null,
+                      },
+                      C: {
+                        text: "Sit on the priority seat, as other seats are occupied.",
+                        image: null,
+                      },
+                      D: {
+                        text: "Lean against the pole.",
+                        image: null,
+                      },
+                    },
+                    correct: "B",
+                  },
+                ],
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question:
+                      "What should you do if you brought an unfoldable bike on the train",
+                    questionWord: "setCamera",
+                    answers: {
+                      A: {
+                        text: "Remove the front wheel and push the bike.",
+                        image: null,
+                      },
+                      B: {
+                        text: "Remove both wheels on the bike and carry it on the train.",
+                        image: null,
+                      },
+                      C: {
+                        text: "Ride the bike into the train cart.",
+                        image: null,
+                      },
+                      D: {
+                        text: "Inform the subway staff about the bicycle.",
+                        image: null,
+                      },
+                    },
+                    correct: "A",
+                  },
+                ],
+              },
+              {
+                type: "multiple-choice",
+                question:
+                  "The train is crowded, and an elderly person enters the train.",
+                questionWord: "setCamera",
+                answers: {
+                  A: {
+                    text: "Continue sitting and scroll on your phone.",
+                    image: null,
+                  },
+                  B: {
+                    text: "Offer your seat to the elderly lady.",
+                    image: null,
+                  },
+                  C: {
+                    text: "Wait for others to help her.",
+                    image: null,
+                  },
+                },
+                correct: "B",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question:
+                      "You clicked on a video on social media and the phone started playing loud music.",
+                    questionWord: "setCamera",
+                    answers: {
+                      A: {
+                        text: "Turn up the volume to hear better.",
+                        image: null,
+                      },
+                      B: { text: "Lower the volume.", image: null },
+                      C: { text: "Maintain the same volume.", image: null },
+                      D: {
+                        text: "Put the phone on silence mode.",
+                        image: null,
+                      },
+                    },
+                    correct: "D",
+                  },
+                ],
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question:
+                      "Someone is feeling mildly unwell after the train has departed, what should you do?",
+                    questionWord: "setCamera",
+                    answers: {
+                      A: {
+                        text: "Look for staff members on the train.",
+                        image: null,
+                      },
+                      B: {
+                        text: "Offer assistance and get off at the next stop with them to find an subway staff.",
+                        image: null,
+                      },
+                      C: {
+                        text: "Ask other passengers if they have medical training.",
+                        image: null,
+                      },
+                      D: {
+                        text: "Use the emergency intercom to alert the train operator.",
+                        image: null,
+                      },
+                    },
+                    correct: "B",
+                  },
+                ],
+              },
+              {
+                type: "multiple-choice",
+                question:
+                  "You arrive at the train station just before the train doors closes, but the cart is extremely crowded.",
+                questionWord: "setCamera",
+                answers: {
+                  A: {
+                    text: "Squeeze onto the train cart, despite it being full.",
+                    image: null,
+                  },
+                  B: {
+                    text: "Dash into another train cart just before the doors close.",
+                    image: null,
+                  },
+                  C: {
+                    text: "Wait for the next train to avoid the crowd.",
+                    image: null,
+                  },
+                },
+                correct: "C",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "A passenger seems confused about the mtr route.",
+                    questionWord: "setCamera",
+                    answers: {
+                      A: {
+                        text: "Wait for others to help him.",
+                        image: null,
+                      },
+                      B: {
+                        text: "Point at the subway transit map without further explanation.",
+                        image: null,
+                      },
+                      C: {
+                        text: "Offer to explain the route.",
+                        image: null,
+                      },
+                    },
+                    correct: "C",
+                  },
+                ],
+              },
+              {
+                type: "3d-choice",
+                question: "Listen to the train broadcast",
+                ///question: "Click on the dish whose name is shown as follows:",
+                questionWord: "CausewayBay",
+                answers: {
+                  A: {
+                    modelPath:
+                      "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+                  },
+                },
+                correct: "A",
+                audio: "src/assets/Cantonese_Learning_Assets/audio/SiuMai.mp3",
+                modelPositions: [
+                  //{ x: -2.65, y: 1, z: 3.45 }, //Tseun Wan West
+                  //{ x: -2.65, y: 0.834, z: 3.4 }, //Disneyland Resort
+                  //{ x: -2.65, y: 0.823, z: 2.81 }, //Yau Tong
+                  { x: -2.6, y: 8.725, z: 3.064 }, //Causeway Bay
+                ],
+                modelScale: { x: 0.009, y: 0.01, z: 0.017 },
+              },
+              {
+                type: "multiple-choice",
+                question: "You would like to get off the train at ",
+                questionWord: getRandomStationName(),
+                answers: {
+                  A: {
+                    text: "Get off at this station",
+                    image: null,
+                  },
+                  B: { text: "Stay on the train", image: null },
+                },
+                correct: "B",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "You would like to get off the train at ",
+                    questionWord: getRandomStationName(),
+                    answers: {
+                      A: {
+                        text: "Get off at this station",
+                        image: null,
+                      },
+                      B: { text: "Stay on the train", image: null },
+                    },
+                    correct: "B",
+                  },
+                ],
+              },
+              {
+                type: "multiple-choice",
+                question: "You would like to get off the train at ",
+                questionWord: getRandomStationName2(),
+                answers: {
+                  A: {
+                    text: "Get off at this station",
+                    image: null,
+                  },
+                  B: { text: "Stay on the train", image: null },
+                },
+                correct: "B",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "You would like to get off the train at ",
+                    questionWord: getRandomStationName2(),
+                    answers: {
+                      A: {
+                        text: "Get off at this station",
+                        image: null,
+                      },
+                      B: { text: "Stay on the train", image: null },
+                    },
+                    correct: "B",
+                  },
+                ],
+              },
+              {
+                type: "multiple-choice",
+                question: "You would like to get off the train at ",
+                questionWord: getRandomStationName(),
+                answers: {
+                  A: {
+                    text: "Get off at this station",
+                    image: null,
+                  },
+                  B: { text: "Stay on the train", image: null },
+                },
+                correct: "B",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "You would like to get off the train at ",
+                    questionWord: getRandomStationName(),
+                    answers: {
+                      A: {
+                        text: "Get off at this station",
+                        image: null,
+                      },
+                      B: { text: "Stay on the train", image: null },
+                    },
+                    correct: "B",
+                  },
+                ],
+              },
+              {
+                type: "multiple-choice",
+                question: "You would like to get off the train at ",
+                questionWord: getRandomStationName2(),
+                answers: {
+                  A: {
+                    text: "Get off at this station",
+                    image: null,
+                  },
+                  B: { text: "Stay on the train", image: null },
+                },
+                correct: "B",
+                alternatives: [
+                  {
+                    type: "multiple-choice",
+                    question: "You would like to get off the train at ",
+                    questionWord: getRandomStationName2(),
+                    answers: {
+                      A: {
+                        text: "Get off at this station",
+                        image: null,
+                      },
+                      B: { text: "Stay on the train", image: null },
+                    },
+                    correct: "B",
+                  },
+                ],
+              },
+            ],
+            correctMessage: "Great job!",
+            incorrectMessage: "Not quite right!",
+            scoreFormat: (score, total) =>
+              `Current Score: ${score} out of ${total}`,
+            onComplete: async () => {
+              await MetaverseAPI.progress.save(
+                "QuizCompleted",
+                {
+                  score: cantoneseFoodQuiz.score,
+                },
+                "Subway Cantonese Learning"
+              );
+              console.log("Quiz completed!");
+              window.location.href = "./cantoneseLearningHub.html";
+            },
+          }
+        );
+
+        // Function to add a 3D object
+        const add3DObject = (
+          id,
+          modelPath,
+          position,
+          scale,
+          rotation,
+          collision
+        ) => {
+          const object = metaverse.addInteractiveObject(
+            id,
+            modelPath,
+            position,
+            scale,
+            rotation
+          );
+          if (collision == true) {
+            object.setOnInterceptionHandler("block");
+          }
+          return object;
+        };
+
+        // Add models using the function
+        // add3DObject(
+        //   "npc1-model",
+        //   "src/assets/Cantonese_Learning_Assets/3Dmodel/npc/waiter.glb",
+        //   { x: -8, y: 0, z: -0.34 },
+        //   { x: 1, y: 1, z: 1 },
+        //   { x: 0, y: Math.PI / 2, z: 0 },
+        //   true
+        // );
+        add3DObject(
+          "ticket-machine1-model",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/TicketMachine/TicketMachine.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "ticket-machine2-model",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/TicketMachine/TicketMachine.glb",
+          { x: -3, y: -0.11, z: -0.5 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "ticket-machine1-instruction",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/TicketMachine/Screen2.glb",
+          { x: -3, y: -0.11, z: -0.5 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr-platform",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/MtrPlatformV2.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          false //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr1",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/MtrV3.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          false //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr2",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/CustomerService.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr3",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Pole.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr4",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Escalator.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          false //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr5",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Escalator2.glb",
+          { x: -2, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+
+        add3DObject(
+          "Mtr6",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Pole2.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr7",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Escalator2.glb",
+          { x: 55, y: -0.11, z: -17 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: Math.PI, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr8",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Shop.glb",
+          { x: -3, y: -0.11, z: 2 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr9",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Shop.glb",
+          { x: -3, y: -0.11, z: 15.15 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          "Mtr10",
+          "src/assets/Mtr_Cantonese_Learning/3D_model/Scenes/Decoration/Shop.glb",
+          { x: -3, y: -0.11, z: 20.8 }, //position
+          { x: 0.26, y: 0.26, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "es",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: 2.3, y: 0, z: -13 }, //position
+          { x: 1.6, y: 1.3, z: 1.7 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+
+        //Invisible walls //          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+
+        add3DObject(
+          "Wall1", // scene 1 left wall
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: -3.3, y: -0.11, z: -7 }, //position
+          { x: 0.26, y: 1.3, z: 18 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "Wall3",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: 10, y: -0.11, z: -7 }, //position
+          { x: 0.26, y: 1.3, z: 18 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "Wall2",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: 15.5, y: -0.11, z: -7 }, //position
+          { x: 0.26, y: 1.3, z: 18 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        //mtr platform walls
+        add3DObject(
+          //right
+          "Wall4",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: 36, y: -0.11, z: -11 }, //position
+          { x: 0.26, y: 1.3, z: 18 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "Wall5",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: -3.3, y: -0.11, z: -20.5 }, //position
+          { x: 13, y: 1.3, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "Wall6",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: -3.3, y: -0.11, z: 7.7 }, //position
+          { x: 13, y: 1.3, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "Wall7",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: 25, y: -0.11, z: -20.9 }, //position
+          { x: 13, y: 1.3, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+        add3DObject(
+          //right
+          "Wall7",
+          "src/assets/Cantonese_Learning_Assets/3Dmodel/Transparent_block.glb",
+          { x: 25, y: -0.11, z: 5.4 }, //position
+          { x: 13, y: 1.3, z: 0.26 }, //size
+          { x: 0, y: 0, z: 0 }, //rotation -> math.pi = 180 degree, math pi/2 = 90 { x: 0, y: Math.PI / 2, z: 0 }
+          true //collision of block (true/false)
+        );
+      }
+
+      MetaverseAPI.initializeApp(initMetaverse, "Subway Cantonese Learning");
+    </script>
+  </body>
+</html>
